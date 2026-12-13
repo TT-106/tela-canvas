@@ -152,10 +152,29 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 
 ## 硬件与系统
 
-- Windows 10/11 x64；NVIDIA 显卡，驱动需支持 CUDA 13（cu134 运行时）
+- Windows 10/11 x64；NVIDIA 显卡（具体型号见下节「支持的显卡」），驱动需支持 CUDA 13（cu134 运行时）
 - 显存：8GB 可跑 INT4/INT8 主流程与超分；12GB+ 更稳；7B Sharp 超分 8GB 也能跑
 - 磁盘：程序 + 运行时约 1.6GB，模型按需 20–100GB
 - 端口：7416（可在 `start-gateway.bat` 改）
+
+## 支持的显卡
+
+`tela` 只支持 NVIDIA 显卡。发行包内置 **Ampere / Ada / Blackwell** 三套 CUDA 内核（`sm_86` / `sm_89` / `sm_120`）；`sm_xx` 是 NVIDIA 的「计算能力」编号，同一架构的卡共用一套内核。按显卡系列对照：
+
+| 显卡系列 | 架构 | 常见型号 | 支持 |
+|---|---|---|---|
+| RTX 30 系 | Ampere `sm_86` | RTX 3050 / 3060 / 3060 Ti / 3070 / 3070 Ti / 3080 / 3080 Ti / 3090 / 3090 Ti | ✅ 支持 |
+| RTX 40 系 | Ada `sm_89` | RTX 4060 / 4060 Ti / 4070 / 4070 SUPER / 4070 Ti / 4070 Ti SUPER / 4080 / 4080 SUPER / 4090 / 4090 D | ✅ 支持 |
+| RTX 50 系 | Blackwell `sm_120` | RTX 5060 / 5060 Ti / 5070 / 5070 Ti / 5080 / 5090 / 5090 D | ✅ 支持（可选用 NVFP4 权重） |
+| 工作站 / 专业卡 | `sm_86` / `sm_89` / `sm_120` | A10、A40、RTX A4000 / A5000 / A6000、L4 / L40 / L40S、RTX 6000 Ada、RTX PRO 6000 Blackwell | ✅ 同架构可跑（未逐一验证） |
+| DGX Spark | Blackwell `sm_121` | DGX Spark（GB10） | 🟡 需 ARM64 包 / 源码构建 |
+| RTX 20 系、GTX 16 系 | Turing `sm_75` | RTX 2060 / 2060 SUPER / 2070 / 2070 SUPER / 2080 / 2080 SUPER / 2080 Ti、GTX 1650 / 1660 / 1660 SUPER / 1660 Ti、T4 | ❌ 官方包未含 `sm_75` 内核（0.5.20 源码已支持，需自行编译） |
+| GTX 10 系及更早 | Pascal / Maxwell `sm_60` / `sm_61` / `sm_50` | GTX 1050–1080 Ti、GTX 9 系 | ❌ 不支持 |
+| 数据中心卡 | `sm_70` / `sm_80` / `sm_90` / `sm_100` | V100、A100、H100 / H200、B200 | ❌ 不支持 |
+
+- 笔记本版 RTX 30 / 40 / 50 系与同名桌面卡架构相同，同样支持，只是显存更小。
+- 显存门槛见上一节：8GB 起步（INT4/INT8 主流程），12GB+ 更从容。
+- 不确定自己的卡：Windows 上执行 `nvidia-smi` 看型号，再对照上表。
 
 ## 更新策略
 
