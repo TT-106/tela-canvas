@@ -159,7 +159,7 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 
 ## 支持的显卡
 
-`tela` 只支持 NVIDIA 显卡。发行包内置 **Ampere / Ada / Blackwell** 三套 CUDA 内核（`sm_86` / `sm_89` / `sm_120`）；`sm_xx` 是 NVIDIA 的「计算能力」编号，同一架构的卡共用一套内核。按显卡系列对照：
+`tela` 只支持 NVIDIA 显卡。官方预编译包内置 **Ampere / Ada / Blackwell** 三套 CUDA 内核（`sm_86` / `sm_89` / `sm_120`）；Turing（`sm_75`）自 0.5.20 起为**源码支持，需自行编译**。`sm_xx` 是 NVIDIA 的「计算能力」编号，同一架构的卡共用一套内核。按显卡系列对照：
 
 | 显卡系列 | 架构 | 常见型号 | 支持 |
 |---|---|---|---|
@@ -168,7 +168,7 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 | RTX 50 系 | Blackwell `sm_120` | RTX 5060 / 5060 Ti / 5070 / 5070 Ti / 5080 / 5090 / 5090 D | ✅ 支持（可选用 NVFP4 权重） |
 | 工作站 / 专业卡 | `sm_86` / `sm_89` / `sm_120` | A10、A40、RTX A4000 / A5000 / A6000、L4 / L40 / L40S、RTX 6000 Ada、RTX PRO 6000 Blackwell | ✅ 同架构可跑（未逐一验证） |
 | DGX Spark | Blackwell `sm_121` | DGX Spark（GB10） | 🟡 需 ARM64 包 / 源码构建 |
-| RTX 20 系、GTX 16 系 | Turing `sm_75` | RTX 2060 / 2060 SUPER / 2070 / 2070 SUPER / 2080 / 2080 SUPER / 2080 Ti、GTX 1650 / 1660 / 1660 SUPER / 1660 Ti、T4 | ❌ 官方包未含 `sm_75` 内核（0.5.20 源码已支持，需自行编译） |
+| RTX 20 系、GTX 16 系 | Turing `sm_75` | RTX 2060 / 2060 SUPER / 2070 / 2070 SUPER / 2080 / 2080 SUPER / 2080 Ti、GTX 1650 / 1660 / 1660 SUPER / 1660 Ti、T4 | ✅ 源码支持，需自行编译（官方预编译包未含 `sm_75` 内核） |
 | GTX 10 系及更早 | Pascal / Maxwell `sm_60` / `sm_61` / `sm_50` | GTX 1050–1080 Ti、GTX 9 系 | ❌ 不支持 |
 | 数据中心卡 | `sm_70` / `sm_80` / `sm_90` / `sm_100` | V100、A100、H100 / H200、B200 | ❌ 不支持 |
 
