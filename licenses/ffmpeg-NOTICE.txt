@@ -1,0 +1,35 @@
+FFmpeg — 构建来源与许可说明
+===========================
+
+本项目发行包内置以下 FFmpeg 可执行文件（独立进程调用，未链接进本项目代码）：
+
+Windows
+  ffmpeg.exe / ffprobe.exe
+  版本：2024-01-04-git-33698ef891-full_build（gyan.dev）
+  构建：MSYS2 / GCC 12.2.0，--enable-gpl --enable-version3
+  体积：ffmpeg.exe 136,100,864 B / ffprobe.exe 135,940,608 B
+  SHA256：
+    ffmpeg.exe  B968DEBD17EEB1D19DD8E92A2A1EC3A1AC8380071B6F1419A8AF1F901001A898
+    ffprobe.exe 6B0E145687417F49721A08A6E168932C790F2D1B11DC264416D9C2150140DD75
+  来源：https://www.gyan.dev/ffmpeg/builds/
+  对应源码：https://github.com/FFmpeg/FFmpeg（gyan 站点为每个构建提供源码说明）
+
+Linux
+  ffmpeg（静态构建）
+  版本：ffmpeg-7.0.2-amd64-static（johnvansickle.com）
+  体积：79,826,272 B
+  SHA256：
+    ffmpeg                e7e7fb30477f717e6f55f9180a70386c62677ef8a4d4d1a5d948f4098aa3eb99
+    发布包 tar.xz         abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67
+  来源：https://johnvansickle.com/ffmpeg/
+  对应源码：https://ffmpeg.org/download.html （johnvansickle 页面注明构建参数）
+
+许可
+  FFmpeg 本体为 LGPL/GPL 双授权；上述构建启用了 --enable-gpl（含 libx264），
+  因此按 GPL 分发，GPL 全文见同目录 ffmpeg-GPL.txt。
+
+  我们分发的是未修改的官方/第三方构建，通过命令行调用：
+    ffmpeg -f rawvideo ... -c:v libx264 ...
+  属于“聚合分发”（mere aggregation），不改变本项目自有代码的 MIT 许可。
+
+  如需对应源码，请按上述来源获取；我们也可以按 GPL 要求提供书面说明。

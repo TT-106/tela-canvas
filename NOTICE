@@ -1,0 +1,38 @@
+tela-canvas
+===========
+
+本项目的自有代码（Go 网关、C++ sidecar、前端胶水）以 MIT 许可发布，见 LICENSE。
+
+发行包中还包含以下第三方软件/资产，各自保留其原始许可：
+
+1. tela 引擎（tela.dll / libtela.so / h3.dll / tela.exe 及运行时资产）
+   Copyright (c) 2026 ScrapeGraphAI Inc. (d/b/a Sfumato AI)
+   许可：Business Source License 1.1（BSL 1.1）
+   全文见 licenses/tela-LICENSE.txt，第三方组件见 licenses/tela-THIRD_PARTY_NOTICES.txt
+
+   使用门槛（对最终用户）：
+     - 个人、非商业用途；
+     - 经认可的高校/非营利机构用于非商业研究或教学；
+     - 或（个人/个体经营者/法人）总财力低于 100 万美元。
+   不满足上述条件、或用于白标托管/直接对外提供 H3 推理 API 的，
+   需要自行向 Sfumato AI 购买商业许可（enterprise@scrapegraphai.com）。
+
+   Change Date：2030-12-07 之后该版本转为 Apache License 2.0。
+
+2. FFmpeg（ffmpeg / ffprobe 可执行文件）
+   以 GPL 构建（含 libx264），作为独立可执行程序通过命令行调用，
+   不链接进本项目代码，故不影响本项目 MIT 许可。
+   构建信息、源码获取方式见 licenses/ffmpeg-NOTICE.txt，
+   GPL 全文见 licenses/ffmpeg-GPL.txt。
+
+3. NVIDIA CUDA Runtime / cuBLASLt（cudart64_13.dll、cublasLt64_13.dll 等）
+   随 tela 发行包分发，按 NVIDIA 相应许可条款使用。
+
+4. 无限画布前端
+   fork 自 basketikun/infinite-canvas（MIT），保留其原始版权与许可声明。
+
+5. MiniMax-H3 模型权重
+   不在本发行包内，也不在 tela 软件许可范围内。
+   由用户通过内置下载器自行获取，各自适用模型作者的许可条款。
+
+本发行包不提供任何模型权重文件。
