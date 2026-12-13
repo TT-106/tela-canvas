@@ -173,4 +173,4 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 
 有关使用和意见建议等请加群讨论
 
-![TelaCanvas QQ 群二维码](qq_group_qrcode.png)
+![TelaCanvas QQ 群二维码](qq-group-qrcode.png)
