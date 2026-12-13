@@ -1,0 +1,36 @@
+FFmpeg 对应源码提供说明（GPL v3 书面要约）
+================================================
+
+本发行包内置以下 FFmpeg 可执行文件（未修改的第三方构建，独立进程调用）：
+
+  Windows: ffmpeg.exe / ffprobe.exe
+    版本 2024-01-04-git-33698ef891-full_build（gyan.dev）
+    ffmpeg.exe  SHA256 B968DEBD17EEB1D19DD8E92A2A1EC3A1AC8380071B6F1419A8AF1F901001A898
+    ffprobe.exe SHA256 6B0E145687417F49721A08A6E168932C790F2D1B11DC264416D9C2150140DD75
+
+该构建启用了 GPL 组件（--enable-gpl --enable-version3，含 libx264 等），
+因此按 GNU General Public License v3 分发，全文见同目录 ffmpeg-GPL.txt。
+
+按 GPL v3 第 6 条，我们在此提供书面要约：
+
+  任何第三方均可向我们索取上述二进制对应的完整、机器可读的对应源码
+  （Corresponding Source）。我们会在收到请求后，以不超过物理分发成本的
+  费用提供（源码体积较大时默认给出可下载地址，等同于提供源码）。
+  要约有效期：自本发行版发布之日起 3 年内。
+
+  索取方式：在本项目仓库提交 Issue（标题注明「FFmpeg source request」）
+  https://atomgit.com/Kevin911/tele-canvas/issues
+  或 https://github.com/fufay/tele-canvas/issues
+
+对应源码的公开位置（供核对/自行获取）：
+
+  FFmpeg（构建对应的 git 提交 33698ef891）：
+    https://github.com/FFmpeg/FFmpeg/archive/33698ef891.tar.gz
+  FFmpeg 官方源码与构建参数：
+    https://ffmpeg.org/download.html
+    https://www.gyan.dev/ffmpeg/builds/（该构建的 configure 参数与源码说明）
+  GPL 依赖库（libx264 等）源码：
+    见对应项目官方仓库；如无法定位，可通过上面的 Issue 向我们索取。
+
+我们分发的是未修改的第三方构建；本项目自有代码（MIT）与 FFmpeg 之间
+仅通过命令行进程调用，属于聚合分发，不改变本项目自有代码的许可。

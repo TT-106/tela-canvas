@@ -14,6 +14,7 @@
 - 安装包内含 tela 运行时与 ffmpeg；**不含模型权重**
 - README 增加「本机 / 局域网」两种启动方式（回环 vs `--addr 0.0.0.0 --allow-remote`、防火墙、口令）
 - 画布状态栏书本图标改为应用内「使用帮助」，内容与根目录 FEATURES.md 同步
-- 夸克网盘模型包地址写入 README 与 MODELS.md
+- 许可材料补齐：无限画布前端 MIT 全文、FFmpeg GPL v3 书面源码要约、NVIDIA CUDA EULA 正文
+- 模型分享链接不写入仓库（避免再分发纠纷），由作者在发布平台评论区置顶说明
 
 已知限制见 docs/FEATURES.md 第 9 节。

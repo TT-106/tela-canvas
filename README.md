@@ -120,8 +120,7 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 安装包**不含模型权重**（几十 GB）。两种方式：
 
 1. 应用内「设置 → 模型下载」：按预设缺件和独立组件逐个下载（支持断点、进度恢复）；
-2. 从**夸克网盘**下载打包好的模型：<https://pan.quark.cn/s/4a54cfb8582e?pwd=vDiD>（提取码 `vDiD`），按 `MODELS.md` 的目录结构放进 `models/`；
-3. 把 `MODELS.md` 甩给 Agent，让它按清单代下，或自己从其他网盘拷贝。
+2. 把 `MODELS.md` 甩给 Agent，让它按清单代下，或自己从网盘/夸克拷贝（模型来源与分享方式由作者在发布平台说明，本仓库不提供模型分发）。
 
 模型目录可改：设置 → 偏好设置 → 模型目录，保存后网关与 sidecar 自动重启。
 
@@ -133,9 +132,9 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 |---|---|---|
 | TelaCanvas 自有代码（Go 网关、C++ sidecar、前端胶水） | 本项目 | **MIT**（见 `LICENSE`） |
 | **tela 推理引擎**（`runtime/bin/tela.exe`、`tela.dll`、`h3.dll`） | [Sfumato AI](https://sfumato.ai) 的 tela | **BSL 1.1**（见 `licenses/tela-LICENSE.txt`） |
-| **FFmpeg / ffprobe**（`runtime/bin`） | gyan.dev 2024-01-04 full_build | **GPL v3**（见 `licenses/ffmpeg-GPL.txt`、`ffmpeg-NOTICE.txt`） |
-| CUDA 运行库（`cudart64_13.dll`、`cublasLt64_13.dll`） | NVIDIA CUDA 发行包 | NVIDIA CUDA EULA（随 tela 运行时分发） |
-| 无限画布前端 | fork 自 [basketikun/infinite-canvas](https://github.com/basketikun/infinite-canvas) | MIT |
+| **FFmpeg / ffprobe**（`runtime/bin`） | gyan.dev 2024-01-04 full_build | **GPL v3**（`licenses/ffmpeg-GPL.txt`；源码要约见 `licenses/ffmpeg-SOURCE-OFFER.txt`） |
+| CUDA 运行库（`cudart64_13.dll`、`cublasLt64_13.dll`） | NVIDIA CUDA 发行包 | NVIDIA CUDA EULA（`licenses/NVIDIA-CUDA-EULA.txt`） |
+| 无限画布前端 | fork 自 [basketikun/infinite-canvas](https://github.com/basketikun/infinite-canvas) | MIT（`licenses/infinite-canvas-LICENSE.txt`） |
 | 随包预设（「官方 · 」前缀） | 本作者调优 | MIT |
 | **模型权重**（MiniMax-H3、LoRA、Ideogram 等） | 各模型仓库 | 各模型自己的许可，**不在本包内** |
 

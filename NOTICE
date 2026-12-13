@@ -22,14 +22,16 @@ tela-canvas
 2. FFmpeg（ffmpeg / ffprobe 可执行文件）
    以 GPL 构建（含 libx264），作为独立可执行程序通过命令行调用，
    不链接进本项目代码，故不影响本项目 MIT 许可。
-   构建信息、源码获取方式见 licenses/ffmpeg-NOTICE.txt，
+   构建信息见 licenses/ffmpeg-NOTICE.txt；GPL v3 书面要约
+   （3 年内提供对应源码）见 licenses/ffmpeg-SOURCE-OFFER.txt；
    GPL 全文见 licenses/ffmpeg-GPL.txt。
 
 3. NVIDIA CUDA Runtime / cuBLASLt（cudart64_13.dll、cublasLt64_13.dll 等）
    随 tela 发行包分发，按 NVIDIA 相应许可条款使用。
 
 4. 无限画布前端
-   fork 自 basketikun/infinite-canvas（MIT），保留其原始版权与许可声明。
+   fork 自 basketikun/infinite-canvas（MIT），原始版权与许可声明见
+   licenses/infinite-canvas-LICENSE.txt。
 
 5. MiniMax-H3 模型权重
    不在本发行包内，也不在 tela 软件许可范围内。

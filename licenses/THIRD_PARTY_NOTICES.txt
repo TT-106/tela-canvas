@@ -6,8 +6,9 @@ Third-Party Notices — 发行包内的其他第三方组件
 1. NVIDIA CUDA Runtime / cuBLASLt
    cudart64_13.dll / cublasLt64_13.dll（Linux: libcudart.so.13 / libcublasLt.so.13）
    Copyright (c) NVIDIA Corporation.
-   随 tela 官方发行包分发；使用需遵守 NVIDIA CUDA Toolkit EULA：
-   https://docs.nvidia.com/cuda/eula/index.html
+   随 tela 官方发行包分发；使用需遵守 NVIDIA CUDA Toolkit EULA。
+   正文（官方页面抽取）见 licenses/NVIDIA-CUDA-EULA.txt，
+   官方地址：https://docs.nvidia.com/cuda/eula/index.html
 
 2. tela 自带的第三方组件
    NVIDIA CUTLASS、Qwen tokenizer 资产等，详见 licenses/tela-THIRD_PARTY_NOTICES.txt。
