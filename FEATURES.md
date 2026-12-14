@@ -1,6 +1,6 @@
 # TelaCanvas 功能说明（0.0.1）
 
-> 这份文档也在仓库根目录：<https://atomgit.com/Kevin911/tele-canvas/blob/main/FEATURES.md>
+> 这份文档也在仓库根目录：<https://atomgit.com/Kevin911/tela-canvas/blob/main/FEATURES.md>
 > 应用内点右上角/状态栏的**书本图标**可以看到同样的帮助内容。
 
 ## 0. 特色

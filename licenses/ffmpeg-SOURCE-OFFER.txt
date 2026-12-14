@@ -19,8 +19,8 @@ FFmpeg 对应源码提供说明（GPL v3 书面要约）
   要约有效期：自本发行版发布之日起 3 年内。
 
   索取方式：在本项目仓库提交 Issue（标题注明「FFmpeg source request」）
-  https://atomgit.com/Kevin911/tele-canvas/issues
-  或 https://github.com/fufay/tele-canvas/issues
+  https://atomgit.com/Kevin911/tela-canvas/issues
+  或 https://github.com/fufay/tela-canvas/issues
 
 对应源码的公开位置（供核对/自行获取）：
 

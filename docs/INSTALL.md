@@ -8,8 +8,8 @@
 
 ```text
 请帮我安装 TelaCanvas 0.0.1：
-1. 主仓 https://atomgit.com/Kevin911/tele-canvas ，到 Releases 的 v0.0.1 下载 TeleCanvas-0.0.1-win64.zip；
-   国内 AtomGit 为主，GitHub 镜像 https://github.com/fufay/tele-canvas 备用。
+1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 的 v0.0.1 下载 TeleCanvas-0.0.1-win64.zip；
+   国内 AtomGit 为主，GitHub 镜像 https://github.com/fufay/tela-canvas 备用。
 2. 解压到 <安装目录>，解压后应得到 TeleCanvas 目录（含 TelaCanvas.exe、runtime、sidecar、licenses、models、启动TelaCanvas.cmd）。
 3. 用包内 SHA256SUMS 校验（PowerShell: Get-FileHash 或 certutil -hashfile），确认 zip 的 sha256。
 4. 检查 runtime/bin 中存在：tela.exe、tela.dll、h3.dll、cudart64_13.dll、cublasLt64_13.dll、ffmpeg.exe、ffprobe.exe。

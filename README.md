@@ -11,8 +11,8 @@
 
 | 用途 | 地址 |
 |---|---|
-| 主仓（国内推荐） | <https://atomgit.com/Kevin911/tele-canvas> |
-| GitHub 镜像 | <https://github.com/fufay/tele-canvas> |
+| 主仓（国内推荐） | <https://atomgit.com/Kevin911/tela-canvas> |
+| GitHub 镜像 | <https://github.com/fufay/tela-canvas> |
 
 发布包在 **Releases** 里，文件名形如 `TeleCanvas-0.0.1-win64.zip`。源码稍后分发，当前仓库只放发行包、安装说明与许可。
 
@@ -22,8 +22,8 @@
 
 ```text
 请帮我安装 TelaCanvas 0.0.1：
-1. 主仓 https://atomgit.com/Kevin911/tele-canvas ，到 Releases 下载 TeleCanvas-0.0.1-win64.zip；
-   AtomGit 下载不了时用 GitHub 镜像 https://github.com/fufay/tele-canvas 。
+1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 下载 TeleCanvas-0.0.1-win64.zip；
+   AtomGit 下载不了时用 GitHub 镜像 https://github.com/fufay/tela-canvas 。
 2. 解压到 <安装目录>（解压后目录名应为 TeleCanvas，里面有 TelaCanvas.exe、runtime、sidecar、models）。
 3. 检查 runtime/bin 里是否有 tela.exe、tela.dll、h3.dll、cudart64_13.dll、cublasLt64_13.dll、ffmpeg.exe、ffprobe.exe。
 4. 不要自动启动服务；安装完成后告诉我：安装路径、包内 SHA256SUMS 是否校验通过、缺失了哪些文件。
