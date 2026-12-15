@@ -1,11 +1,13 @@
 # TelaCanvas
 
-面向 **MiniMax-H3** 的本地无限画布：文生图、改图、文生视频、首尾帧、全能参考、视频编辑、超分、配音，全部在一块画布上连节点完成。
+面向 **MiniMax-H3** 的本地无限画布：文生图、改图、文生视频、首尾帧、全能参考、视频编辑、视频续接、生成增强、生成时超分、超分、配音，全部在一块画布上连节点完成。
 
 - Go 网关 + C++ sidecar + tela 本地推理引擎，Windows x64
 - **不需要** Node、Python、CUDA Toolkit；需要 NVIDIA 显卡与驱动
 - 模型不在安装包内，由应用内「模型下载」或 Agent 代下
-- 当前版本 **0.0.1**
+- 当前版本 **0.0.2**
+
+> **0.0.2 更新记录**：[完整更新记录](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.2-updates.md) · [简短更新摘要](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [下载 v0.0.2](https://atomgit.com/Kevin911/tela-canvas/releases/tag/v0.0.2)
 
 ## 仓库
 
@@ -13,23 +15,33 @@
 |---|---|
 | 主仓（国内推荐） | <https://atomgit.com/Kevin911/tela-canvas> |
 | GitHub 镜像 | <https://github.com/fufay/tela-canvas> |
+| 更新记录 | [CHANGELOG.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [docs/0.0.2-updates.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.2-updates.md) |
 
-发布包在 **Releases** 里，文件名形如 `TeleCanvas-0.0.1-win64.zip`。源码稍后分发，当前仓库只放发行包、安装说明与许可。
+发布包在 **Releases** 里，文件名形如 `TeleCanvas-0.0.2-win64.zip`。源码稍后分发，当前仓库只放发行包、安装说明与许可。
+
+## 0.0.2 主要更新
+
+- **视频续接**：视频节点工具/右键「续接」，填写续接秒数和提示词；自动取源视频尾部合法锚点，生成后把新段拼回原片，输出完整视频。
+- **生成增强**：设置 → 偏好设置新增「加强画质（SLG）」「加强提示词跟随（Guidance）」两个全局开关，默认关闭；打开后运行安装目录里的 `restart-service.cmd` 手动重启网关和 sidecar 才生效（不会自动重启）。
+- **生成时超分**：视频卡片设置新增「生成时超分」关闭 / 2×（3D）；按预设自动拆两段采样；长视频窗口、Viggle 重绘、带 DWD 适配器的预设自动禁用；需要先下载 Latent Upscaler 3D 模型。
+- **Ideogram 4.6**：新增文生图 / 多图改图预设（模型需另下，许可为非商业）。
+- **分层更新**：程序层 / 资源层分开更新，支持应用内检查、下载、应用更新与回滚。
+- **运行时**：随包 tela 升级到 0.5.21，支持低内存启动参数 `--tela-ram-budget` / `--tela-spill-dir`。
 
 ## 安装（推荐：让 Agent 帮你装）
 
 把下面这段直接丢给你的 Agent（DeepSeek Harness / Claude Code / Codex / WorkBuddy 等），把 `<安装目录>` 换成你想要的位置（例如 `D:\Apps\TeleCanvas`）：
 
 ```text
-请帮我安装 TelaCanvas 0.0.1：
-1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 下载 TeleCanvas-0.0.1-win64.zip；
+请帮我安装 TelaCanvas 0.0.2：
+1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 下载 TeleCanvas-0.0.2-win64.zip；
    AtomGit 下载不了时用 GitHub 镜像 https://github.com/fufay/tela-canvas 。
-2. 解压到 <安装目录>（解压后目录名应为 TeleCanvas，里面有 TelaCanvas.exe、runtime、sidecar、models）。
-3. 检查 runtime/bin 里是否有 tela.exe、tela.dll、h3.dll、cudart64_13.dll、cublasLt64_13.dll、ffmpeg.exe、ffprobe.exe。
+2. 解压到 <安装目录>（解压后目录名应为 TeleCanvas，里面有 TelaCanvas.exe、runtime、sidecar、web、assets、models、启动（本机）.cmd 和 restart-service.cmd）。
+3. 检查 runtime/bin 里是否有 tela.exe、tela.dll、cudart64_13.dll、cublasLt64_13.dll、ffmpeg.exe、ffprobe.exe。
 4. 不要自动启动服务；安装完成后告诉我：安装路径、包内 SHA256SUMS 是否校验通过、缺失了哪些文件。
 ```
 
-手动安装：下载 zip → 解压到任意目录（目录名建议 `TeleCanvas`）→ 双击 `启动TelaCanvas.cmd`（首次会要求设置访问口令）→ 浏览器打开 <http://127.0.0.1:7416>。
+手动安装：下载 zip → 解压到任意目录（目录名建议 `TeleCanvas`）→ 双击 `启动（本机）.cmd`（首次会要求设置访问口令）→ 浏览器打开 <http://127.0.0.1:7416>。
 
 详细步骤、端口、口令、杀软误报等见 **[INSTALL.md](INSTALL.md)**（仓库里在 `docs/INSTALL.md`，安装包内也有）。
 
@@ -106,6 +118,10 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 - **文生图 / 改图**：H3-Image 与作者调优的 INT8 改图预设；参考图最多 9 张
 - **文生视频 / 首尾帧 / 全能参考（Ref2VA）**：图片、视频、音频都可以当参考；支持 6 段参考音频
 - **视频编辑（Viggle Remake）**：文字换环境、换主体，未提到的元素自动保留
+- **视频续接**：视频节点工具/右键「续接」，只填续接秒数和原文提示词；自动取尾部锚点、裁掉重复帧后拼回原片
+- **生成增强**：设置 → 偏好设置里的「加强画质」「加强提示词跟随」全局开关（默认关，改完手动重启网关和 sidecar）
+- **生成时超分**：视频卡片设置「生成时超分」关闭 / 2×（3D Latent Upscaler）；长视频窗口、Viggle 重绘、DWD 预设自动禁用
+- **Ideogram 4.6**：文生图 / 多图改图（模型需另下，许可为非商业）
 - **图片超分**：RelayVSR ×2/×4、SeedVR2 3B/7B Sharp，弹窗直接出结果
 - **视频超分**：视频节点工具/右键菜单，保留原音轨
 - **抽帧**：视频节点工具菜单取首帧/当前帧/尾帧
@@ -122,6 +138,8 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 1. 应用内「设置 → 模型下载」：按预设缺件和独立组件逐个下载（支持断点、进度恢复）；
 2. 把 `MODELS.md` 甩给 Agent，让它按清单代下，或自己从网盘/夸克拷贝（模型来源与分享方式由作者在发布平台说明，本仓库不提供模型分发）。
 
+生成时超分需要先下载独立组件 **Latent Upscaler 3D**（`minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors`，约 0.69GB，在「设置 → 模型下载」里）。Ideogram 4.6 权重有单独的非商业许可，下载与使用前请留意。
+
 模型目录可改：设置 → 偏好设置 → 模型目录，保存后网关与 sidecar 自动重启。
 
 ## 许可与来源（重要）
@@ -131,7 +149,7 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 | 组成 | 来源 | 许可 |
 |---|---|---|
 | TelaCanvas 自有代码（Go 网关、C++ sidecar、前端胶水） | 本项目 | **MIT**（见 `LICENSE`） |
-| **tela 推理引擎**（`runtime/bin/tela.exe`、`tela.dll`、`h3.dll`） | [Sfumato AI](https://sfumato.ai) 的 tela | **BSL 1.1**（见 `licenses/tela-LICENSE.txt`） |
+| **tela 推理引擎**（`runtime/bin/tela.exe`、`tela.dll`，随包 0.5.21） | [Sfumato AI](https://sfumato.ai) 的 tela | **BSL 1.1**（见 `licenses/tela-LICENSE.txt`） |
 | **FFmpeg / ffprobe**（`runtime/bin`） | gyan.dev 2024-01-04 full_build | **GPL v3**（`licenses/ffmpeg-GPL.txt`；源码要约见 `licenses/ffmpeg-SOURCE-OFFER.txt`） |
 | CUDA 运行库（`cudart64_13.dll`、`cublasLt64_13.dll`） | NVIDIA CUDA 发行包 | NVIDIA CUDA EULA（`licenses/NVIDIA-CUDA-EULA.txt`） |
 | 无限画布前端 | fork 自 [basketikun/infinite-canvas](https://github.com/basketikun/infinite-canvas) | MIT（`licenses/infinite-canvas-LICENSE.txt`） |
@@ -176,11 +194,37 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 - 显存门槛见上一节：8GB 起步（INT4/INT8 主流程），12GB+ 更从容。
 - 不确定自己的卡：Windows 上执行 `nvidia-smi` 看型号，再对照上表。
 
+## 低显存 / 低内存（tela 启动参数，给用户 Agent 的说明）
+
+这些是 **tela 启动参数**，由网关在启动 tela/sidecar 时传入，**不是预设参数、也不是画布/任务参数**；改完要**重启 TelaCanvas** 才生效，不支持每个任务热切。
+
+- `--tela-vram-budget` / 环境变量 `TELA_CANVAS_TELA_VRAM_BUDGET`：显存上限（**默认 `auto`**，让 tela 按本机可用显存自己规划；需要限制时再手动设，如 `6gb`/`8gb`）。
+- `--tela-ram-budget` / 环境变量 `TELA_CANVAS_TELA_RAM_BUDGET`：主机内存上限（留空 = auto）。
+- `--tela-spill-dir` / 环境变量 `TELA_CANVAS_TELA_SPILL_DIR`：内存/显存不够时 tela 流式溢写的目录（需可写、建议 NVMe、预留足够空间；留空 = tela 默认）。
+- **`--tela-ram-budget` 与 `--tela-spill-dir` 是 tela 0.5.21 才有的参数**；如果你的 `runtime\bin\tela.exe --version` 低于 0.5.21，不要设这两项（只设 vram-budget）。
+
+给用户 Agent 的配置提示（可直接复制）：
+
+```text
+请按本机配置决定 TelaCanvas 的低显存/低内存启动参数（改完需重启 TelaCanvas 才生效）：
+1. 看显卡显存（nvidia-smi）和系统内存，再看磁盘空间；不要无脑把预算设到最小。
+2. 在启动脚本（start-gateway.bat / 启动*.cmd / start-gateway.sh）里设置环境变量，或在启动命令后加参数：
+   - TELA_CANVAS_TELA_VRAM_BUDGET=auto（默认，全部档位都适用；要保守可设 6gb/8gb 等）
+   - TELA_CANVAS_TELA_RAM_BUDGET=8gb（仅 tela 0.5.21+；内存紧张时设，留空=auto）
+   - TELA_CANVAS_TELA_SPILL_DIR=D:\tela-spill（仅 tela 0.5.21+；必须是可写 NVMe，容量要够）
+3. 预算越低，tela 越频繁从内存/磁盘流式读权重，速度会越慢；显存/内存/磁盘不够会直接报错。
+4. 不要把这些写进预设或任务参数；它们只在 TelaCanvas 启动时传给 tela。
+```
+
+`start-gateway.bat` / `start-gateway.sh` 里已留了注释示例（取消注释或直接改启动命令即可）。
+
 ## 更新策略
 
-0.0.1 为整包更新：启动后会自动/手动检查更新（走 AtomGit，状态栏版本号或「版本更新」里点检查），发现新版本给出「下载更新」按钮；下载后覆盖程序文件即可，`models/` 与 `data/` 不动。自动下载安装将在 0.0.2 的分层更新里提供。
+0.0.2 起支持分层更新（程序层 / 资源层 / 模型层），见 `docs/34-发布与更新架构.md`（开发文档，随源码分发）：
 
-0.0.2 起改为分层更新（程序层 / 资源层 / 模型层），改预设和兼容列表不必重发全量，见 `docs/34-发布与更新架构.md`（开发文档，随源码分发）。
+- 启动后自动/手动检查更新（只查 AtomGit，状态栏版本号或「版本更新」入口）；有新版本时，版本弹窗可「下载并应用更新」；
+- `web/`、`assets/` 资源层热替换；程序层 / 运行时写入 `.new`，重启时替换；`models/`、`data/`、`logs/` 不动；应用失败会自动回滚；
+- Release 没有 `manifest.json` 时退回整包下载；也可以直接下载完整的 `TeleCanvas-<版本>-win64.zip` 覆盖程序文件（保留 `models/`、`data/`、`logs/`）。
 
 ## 开发
 
@@ -190,6 +234,6 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 
 ## 交流群
 
-有关使用和意见建议等请加群讨论
+有关使用和意见建议等请加群讨论，群内公告里有夸克盘链接，需要的模型都已经在云盘里，可以一次性下载到本地。
 
 ![TelaCanvas QQ 群二维码](qq-group-qrcode.png)
