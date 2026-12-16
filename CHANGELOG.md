@@ -1,6 +1,36 @@
 # 更新记录
 
-> 0.0.2 详细更新记录（含实现与修复明细）：[docs/0.0.2-updates.md](docs/0.0.2-updates.md)
+> 0.0.3 详细更新记录（含实现与修复明细）：[docs/0.0.3-updates.md](docs/0.0.3-updates.md)
+
+## 0.0.3（2026-12-16）
+
+Windows x64。0.0.2 → 0.0.3 可下载整包覆盖程序文件（保留 `models/`、`data/`、`logs/`）；0.0.3 继续支持应用内分层更新。
+
+### 新功能
+
+- **Qwen-Image 2.1 原生接入（tela fork）**：新增 `qwen-image` 家族和 4 个内置预设——文生图（8 步 / 9 步·细节强化）、图片编辑（8 步 / 9 步·细节强化）；支持 INT8 Turbo、LoRA `:fold`、单图参考编辑、1K/2K；8GB 显存可跑；4K 产品路径为 2K 原生生成 + RelayVSR 放大。
+- **H3 视频 TAEH3 多帧采样预览**：生成中每步最多取 8 帧轮播；需要可选模型 `taeh3_decoder_int8`；旧 DLL、非 H3、缺模型或 TAE 失败时自动回退单帧 PCA。
+- **tela 运行时升级**：随包 tela 为 fork v0.5.22（ABI v5，CUDA 12.8），包含 Qwen-Image 2.1 与 TAEH3 预览支持；CUDA 内核覆盖 `sm_75` / `sm_86` / `sm_89` / `sm_120`。
+- **应用内下载**：Qwen-Image 2.1 底模、文本编码器、官方 VAE / texture-fix VAE 与相关预设的缺件提示已接入模型下载页；新增可选 `previewVae`（TAEH3）下载项。
+- **提示词模板**：新增 `qwen-image-t2i`、`qwen-image-edit`（参考图用 `<imageN>` 指代），settings schema 26→27。
+
+### 修复
+
+- **H3 首尾帧带参考图时 TAEH3 多帧预览退回单帧**：H3 预设统一加 `preview=auto:fps=4`，降低 TAE scratch；复测每步 8 帧。
+- **Ideogram 改图卡在采样 16%**：`followSource` 不再直接用原始大图尺寸，改为保持比例、像素量跟随界面所选分辨率；大图改图恢复正常。
+- **切换模型触发 sidecar 重启**：每单选项先 `reset=on` 再重放公共选项和本单预设参数，跨家族选项不再残留。
+- **0.0.2 同版本被误报为可更新**：仅远端版本严格更高才提示更新。
+- **Qwen 真实 LoRA `img_mlp.gate_up` 漏接**：补齐融合线性目标；`:branch` 明确拒绝、`:fold` 正常。
+- **视频卡片完成态没有缩略图**：生成完成时把最后一帧采样预览写入本地封面，播放器对缺失/透明封面回退离屏首帧截帧。
+- **tela 0.5.22 上游修复**：Windows WDDM 显存下限/host pin 守卫、MSVC + CUDA 12.8 CUTLASS INT8 编译、CUDA Batch 2 竞态/数值、H3 SelfLift 音频状态、`is_oneshot` codec retention、`text=int4` 路由等。
+- **画布侧**：修复超大原图在 Ideogram 改图/换线后的尺寸与显存问题。
+
+### 说明
+
+- 真 mask 局部重绘仍在后续（暂缓）；当前「局部编辑」是蓝色标注参考图路线，对 H3-Image 与 Qwen-Image 均可使用（具体效果依赖提示词）。
+- Qwen 多图参考编辑预设已开放 1–8 张输入，但目前只实测了单图编辑；多图组合尚未系统验收。
+- 模型权重不随包分发；Qwen-Image 2.1 权重适用 Qwen Research License，商用需另行确认授权。
+- 完整细节见 [docs/0.0.3-updates.md](docs/0.0.3-updates.md)。
 
 ## 0.0.2（2026-12-15）
 
@@ -16,7 +46,7 @@ Windows x64。0.0.1 → 0.0.2 需要下载整包覆盖程序文件；**0.0.2 起
 - **tela 0.5.21 运行时**：随包升级；支持 `--tela-ram-budget` / `--tela-spill-dir` 低内存启动参数。
 - **Ref2VA 全能编辑**：新增 INT8 / INT4 全能编辑预设、尺寸跟随源视频、源音轨复用、提示词示例与优化模板。
 - **资源层外置与热重载**：`web/`、`assets/` 磁盘优先，改预设/能力清单/提示词模板无需重启。
-- **长视频上下文窗口**：网关与 sidecar 已支持；UI 与提示词指南安排到 0.0.4。
+- **长视频上下文窗口**：网关与 sidecar 已支持；UI 与提示词指南安排到 0.0.3。
 - **支持的显卡**：README 增加 RTX 30/40/50、工作站卡、Turing、Pascal 等对照表。
 
 ### 修复
