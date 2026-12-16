@@ -16,6 +16,7 @@ Windows x64。0.0.2 → 0.0.3 可下载整包覆盖程序文件（保留 `models
 
 ### 修复
 
+- **Windows cmd 启动/停止/重启脚本报错（2026-12-16 重新打包）**：发行包内的 `start-gateway*.bat`、`stop-gateway.bat`、`restart-service.cmd` 和两个「启动」.cmd 原为 LF + UTF-8，cmd.exe 会把路径片段（`odels`/`tokenizer`/`DE` 等）当成命令；现统一为 CRLF（非 ASCII 脚本加 `chcp 65001`）、路径变量加引号、修正局域网提示里会被当作重定向的 `<本机IPv4>`。**这批根目录脚本不在增量清单内，已安装旧包的用户请重新下载完整 zip 覆盖一次。**
 - **H3 首尾帧带参考图时 TAEH3 多帧预览退回单帧**：H3 预设统一加 `preview=auto:fps=4`，降低 TAE scratch；复测每步 8 帧。
 - **Ideogram 改图卡在采样 16%**：`followSource` 不再直接用原始大图尺寸，改为保持比例、像素量跟随界面所选分辨率；大图改图恢复正常。
 - **切换模型触发 sidecar 重启**：每单选项先 `reset=on` 再重放公共选项和本单预设参数，跨家族选项不再残留。
