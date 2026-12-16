@@ -1,13 +1,13 @@
 # TelaCanvas
 
-面向 **MiniMax-H3** 的本地无限画布：文生图、改图、文生视频、首尾帧、全能参考、视频编辑、视频续接、生成增强、生成时超分、超分、配音，全部在一块画布上连节点完成。
+面向 **MiniMax-H3 / Qwen-Image 2.1** 的本地无限画布：文生图、改图、文生视频、首尾帧、全能参考、视频编辑、视频续接、生成增强、生成时超分、超分、配音，全部在一块画布上连节点完成。
 
 - Go 网关 + C++ sidecar + tela 本地推理引擎，Windows x64
 - **不需要** Node、Python、CUDA Toolkit；需要 NVIDIA 显卡与驱动
 - 模型不在安装包内，由应用内「模型下载」或 Agent 代下
-- 当前版本 **0.0.2**
+- 当前版本 **0.0.3**
 
-> **0.0.2 更新记录**：[完整更新记录](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.2-updates.md) · [简短更新摘要](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [下载 v0.0.2](https://atomgit.com/Kevin911/tela-canvas/releases/tag/v0.0.2)
+> **0.0.3 更新记录**：[完整更新记录](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.3-updates.md) · [简短更新摘要](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [下载 v0.0.3](https://atomgit.com/Kevin911/tela-canvas/releases/v0.0.3)
 
 ## 仓库
 
@@ -15,9 +15,16 @@
 |---|---|
 | 主仓（国内推荐） | <https://atomgit.com/Kevin911/tela-canvas> |
 | GitHub 镜像 | <https://github.com/fufay/tela-canvas> |
-| 更新记录 | [CHANGELOG.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [docs/0.0.2-updates.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.2-updates.md) |
+| 更新记录 | [CHANGELOG.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/CHANGELOG.md) · [docs/0.0.3-updates.md](https://atomgit.com/Kevin911/tela-canvas/blob/main/docs/0.0.3-updates.md) |
 
-发布包在 **Releases** 里，文件名形如 `TeleCanvas-0.0.2-win64.zip`。源码稍后分发，当前仓库只放发行包、安装说明与许可。
+发布包在 **Releases** 里，文件名形如 `TeleCanvas-0.0.3-win64.zip`。源码将在后续开放（包括 tela fork 的 Qwen / TAEH3 改动）；当前仓库先放发行包、安装说明与许可。
+
+## 0.0.3 主要更新
+
+- **Qwen-Image 2.1 原生接入（tela fork）**：新增 `qwen-image` 家族与 4 个预设（文生图 8/9 步、图片编辑 8/9 步）；支持 INT8 Turbo、LoRA（`:fold`）、单图参考编辑、1K/2K；8GB 显卡可跑，4K 产品路径为 2K 生成 + RelayVSR 放大。
+- **H3 视频 TAEH3 多帧采样预览**：升级 tela fork v0.5.22，生成中每步最多 8 帧轮播；缺 TAEH3 模型或旧 DLL 时自动回退单帧 PCA。
+- **运行时**：随包 tela 为 fork v0.5.22（ABI v5，CUDA 12.8），同时含 Qwen-Image 2.1 与 TAEH3 预览支持；本包 CUDA 内核含 sm_75 / sm_86 / sm_89 / sm_120。
+- **修复**：H3 首尾帧带参考图时 TAEH3 预览显存不足回退单帧、Ideogram 大图改图卡 16%、切换模型触发 sidecar 重启、0.0.2 同版本更新误报、Qwen LoRA `img_mlp.gate_up` 漏接、视频卡片完成态无缩略图、以及随 tela 0.5.22 合入的上游修复。
 
 ## 0.0.2 主要更新
 
@@ -33,11 +40,11 @@
 把下面这段直接丢给你的 Agent（DeepSeek Harness / Claude Code / Codex / WorkBuddy 等），把 `<安装目录>` 换成你想要的位置（例如 `D:\Apps\TeleCanvas`）：
 
 ```text
-请帮我安装 TelaCanvas 0.0.2：
-1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 下载 TeleCanvas-0.0.2-win64.zip；
+请帮我安装 TelaCanvas 0.0.3：
+1. 主仓 https://atomgit.com/Kevin911/tela-canvas ，到 Releases 下载 TeleCanvas-0.0.3-win64.zip；
    AtomGit 下载不了时用 GitHub 镜像 https://github.com/fufay/tela-canvas 。
 2. 解压到 <安装目录>（解压后目录名应为 TeleCanvas，里面有 TelaCanvas.exe、runtime、sidecar、web、assets、models、启动（本机）.cmd 和 restart-service.cmd）。
-3. 检查 runtime/bin 里是否有 tela.exe、tela.dll、cudart64_13.dll、cublasLt64_13.dll、ffmpeg.exe、ffprobe.exe。
+3. 检查 runtime/bin 里是否有 tela.exe、tela.dll、cudart64_12.dll、cublas64_12.dll、cublasLt64_12.dll、ffmpeg.exe、ffprobe.exe。
 4. 不要自动启动服务；安装完成后告诉我：安装路径、包内 SHA256SUMS 是否校验通过、缺失了哪些文件。
 ```
 
@@ -101,9 +108,9 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 
 ## 特色
 
-- **tela 本地推理**：MiniMax-H3 全流程跑在本机 NVIDIA 显卡（BSL 1.1 引擎随包），不依赖云端；
+- **tela 本地推理**：MiniMax-H3 与 Qwen-Image 2.1 跑在本机 NVIDIA 显卡（BSL 1.1 引擎随包），不依赖云端；
 - **Sidecar 常驻 + 显存串行**：常驻 C++ sidecar 只加载一次模型，渲染/取消/释放显存由网关调度，超分与生成共用一把 GPU 闸门，8G 卡也不会被多任务抢爆；
-- **采样预览**：生成中把中间 latent 解码成预览帧推到画布，进度是“看得见画面成形”的，不是假进度条；
+- **采样预览**：H3 视频用 TAEH3 做多帧采样预览（0.5.22，每步最多 8 帧）；缺 TAEH3 模型时回退单帧 PCA；
 - **预设系统**：底模 + 量化 + VAE + 采样参数 = 预设；内置 / 随包（官方 · 前缀）/ 我的三层，缺件可应用内下载，预设可复制、改参数、挂 LoRA；
 - **一块画布**：图片/视频/音频/文本自由连线，参考即上游；裁剪、切图、超分、抽帧、配音都在节点工具里；
 - **模型可搬**：模型目录可指向外置 SSD，程序和模型分离；下载器支持断点续传与进度恢复；
@@ -115,7 +122,7 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 
 画布节点：图片 / 视频 / 音频 / 文本 / 组，任意拖线组合。核心能力：
 
-- **文生图 / 改图**：H3-Image 与作者调优的 INT8 改图预设；参考图最多 9 张
+- **文生图 / 改图**：H3-Image、Qwen-Image 2.1（INT8 Turbo，4 个内置预设，单图参考编辑）与 Ideogram 4.6；H3 参考图最多 9 张
 - **文生视频 / 首尾帧 / 全能参考（Ref2VA）**：图片、视频、音频都可以当参考；支持 6 段参考音频
 - **视频编辑（Viggle Remake）**：文字换环境、换主体，未提到的元素自动保留
 - **视频续接**：视频节点工具/右键「续接」，只填续接秒数和原文提示词；自动取尾部锚点、裁掉重复帧后拼回原片
@@ -138,7 +145,7 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 1. 应用内「设置 → 模型下载」：按预设缺件和独立组件逐个下载（支持断点、进度恢复）；
 2. 把 `MODELS.md` 甩给 Agent，让它按清单代下，或自己从网盘/夸克拷贝（模型来源与分享方式由作者在发布平台说明，本仓库不提供模型分发）。
 
-生成时超分需要先下载独立组件 **Latent Upscaler 3D**（`minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors`，约 0.69GB，在「设置 → 模型下载」里）。Ideogram 4.6 权重有单独的非商业许可，下载与使用前请留意。
+生成时超分需要先下载独立组件 **Latent Upscaler 3D**（`minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors`，约 0.69GB，在「设置 → 模型下载」里）。Qwen-Image 2.1 预设需要 `qwen_image_2.1_turbo_int8_convrot.safetensors`（约 7.26GB）、`qwen3vl_8b_int8_convrot.safetensors`（约 9.35GB）和 `texture_fix_vae_for_qwen_image_2.1_bf16.safetensors`（约 0.68GB）；它们都已登记在模型下载页。H3 TAEH3 预览模型 `taeh3_decoder_int8.safetensors`（约 9.9MB，放 `vae_approx/`）是可选的。Ideogram 4.6 与 Qwen-Image 2.1 权重有各自的模型许可，下载与使用前请留意。
 
 模型目录可改：设置 → 偏好设置 → 模型目录，保存后网关与 sidecar 自动重启。
 
@@ -149,12 +156,12 @@ netsh advfirewall firewall add rule name="TelaCanvas 7416" dir=in action=allow p
 | 组成 | 来源 | 许可 |
 |---|---|---|
 | TelaCanvas 自有代码（Go 网关、C++ sidecar、前端胶水） | 本项目 | **MIT**（见 `LICENSE`） |
-| **tela 推理引擎**（`runtime/bin/tela.exe`、`tela.dll`，随包 0.5.21） | [Sfumato AI](https://sfumato.ai) 的 tela | **BSL 1.1**（见 `licenses/tela-LICENSE.txt`） |
+| **tela 推理引擎**（`runtime/bin/tela.exe`、`tela.dll`，随包 fork 0.5.22；含 Qwen-Image 2.1 与 TAEH3 预览） | [Sfumato AI](https://sfumato.ai) 的 tela（含本项目的 fork 改动） | **BSL 1.1**（见 `licenses/tela-LICENSE.txt`） |
 | **FFmpeg / ffprobe**（`runtime/bin`） | gyan.dev 2024-01-04 full_build | **GPL v3**（`licenses/ffmpeg-GPL.txt`；源码要约见 `licenses/ffmpeg-SOURCE-OFFER.txt`） |
-| CUDA 运行库（`cudart64_13.dll`、`cublasLt64_13.dll`） | NVIDIA CUDA 发行包 | NVIDIA CUDA EULA（`licenses/NVIDIA-CUDA-EULA.txt`） |
+| CUDA 运行库（`cudart64_12.dll`、`cublas64_12.dll`、`cublasLt64_12.dll`） | NVIDIA CUDA 发行包 | NVIDIA CUDA EULA（`licenses/NVIDIA-CUDA-EULA.txt`） |
 | 无限画布前端 | fork 自 [basketikun/infinite-canvas](https://github.com/basketikun/infinite-canvas) | MIT（`licenses/infinite-canvas-LICENSE.txt`） |
 | 随包预设（「官方 · 」前缀） | 本作者调优 | MIT |
-| **模型权重**（MiniMax-H3、LoRA、Ideogram 等） | 各模型仓库 | 各模型自己的许可，**不在本包内** |
+| **模型权重**（MiniMax-H3、Qwen-Image 2.1、LoRA、Ideogram 等） | 各模型仓库 | 各模型自己的许可，**不在本包内** |
 
 tela 使用门槛（BSL 1.1 Additional Use Grant 摘要）：
 
@@ -166,18 +173,20 @@ tela 使用门槛（BSL 1.1 Additional Use Grant 摘要）：
 
 FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；本包只分发未修改的官方二进制。
 
-模型权重不在上述许可范围内，商用前请自行确认所用模型（MiniMax-H3、LoRA、Ideogram 4.6 等）的许可。
+模型权重不在上述许可范围内，商用前请自行确认所用模型（MiniMax-H3、Qwen-Image 2.1、LoRA、Ideogram 4.6 等）的许可。其中 Qwen-Image 2.1 权重适用 Qwen Research License，商用需另行确认授权。
 
 ## 硬件与系统
 
-- Windows 10/11 x64；NVIDIA 显卡（具体型号见下节「支持的显卡」），驱动需支持 CUDA 13（cu134 运行时）
+- Windows 10/11 x64；NVIDIA 显卡（具体型号见下节「支持的显卡」），本包使用 CUDA 12.8 运行时（驱动 R570+）
 - 显存：8GB 可跑 INT4/INT8 主流程与超分；12GB+ 更稳；7B Sharp 超分 8GB 也能跑
 - 磁盘：程序 + 运行时约 1.6GB，模型按需 20–100GB
 - 端口：7416（可在 `start-gateway.bat` 改）
 
 ## 支持的显卡
 
-`tela` 只支持 NVIDIA 显卡。官方预编译包内置 **Ampere / Ada / Blackwell** 三套 CUDA 内核（`sm_86` / `sm_89` / `sm_120`）；Turing（`sm_75`）自 0.5.20 起为**源码支持，需自行编译**。`sm_xx` 是 NVIDIA 的「计算能力」编号，同一架构的卡共用一套内核。按显卡系列对照：
+> 本表跟随 tela 版本更新，当前对应随包 tela fork 0.5.22。
+
+`tela` 只支持 NVIDIA 显卡。本包 fork 内置 **Turing / Ampere / Ada / Blackwell** 的 CUDA 内核（`sm_75` / `sm_86` / `sm_89` / `sm_120`）。0.0.2 及之前官方预编译包只含 `sm_86` / `sm_89` / `sm_120`；`sm_75` 以前需自行编译，本包已加入。`sm_xx` 是 NVIDIA 的「计算能力」编号，同一架构的卡共用一套内核。按显卡系列对照：
 
 | 显卡系列 | 架构 | 常见型号 | 支持 |
 |---|---|---|---|
@@ -186,7 +195,7 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 | RTX 50 系 | Blackwell `sm_120` | RTX 5060 / 5060 Ti / 5070 / 5070 Ti / 5080 / 5090 / 5090 D | ✅ 支持（可选用 NVFP4 权重） |
 | 工作站 / 专业卡 | `sm_86` / `sm_89` / `sm_120` | A10、A40、RTX A4000 / A5000 / A6000、L4 / L40 / L40S、RTX 6000 Ada、RTX PRO 6000 Blackwell | ✅ 同架构可跑（未逐一验证） |
 | DGX Spark | Blackwell `sm_121` | DGX Spark（GB10） | 🟡 需 ARM64 包 / 源码构建 |
-| RTX 20 系、GTX 16 系 | Turing `sm_75` | RTX 2060 / 2060 SUPER / 2070 / 2070 SUPER / 2080 / 2080 SUPER / 2080 Ti、GTX 1650 / 1660 / 1660 SUPER / 1660 Ti、T4 | ✅ 源码支持，需自行编译（官方预编译包未含 `sm_75` 内核） |
+| RTX 20 系、GTX 16 系 | Turing `sm_75` | RTX 2060 / 2060 SUPER / 2070 / 2070 SUPER / 2080 / 2080 SUPER / 2080 Ti、GTX 1650 / 1660 / 1660 SUPER / 1660 Ti、T4 | ✅ 本包已含 `sm_75` 内核 |
 | GTX 10 系及更早 | Pascal / Maxwell `sm_60` / `sm_61` / `sm_50` | GTX 1050–1080 Ti、GTX 9 系 | ❌ 不支持 |
 | 数据中心卡 | `sm_70` / `sm_80` / `sm_90` / `sm_100` | V100、A100、H100 / H200、B200 | ❌ 不支持 |
 
@@ -220,7 +229,7 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 
 ## 更新策略
 
-0.0.2 起支持分层更新（程序层 / 资源层 / 模型层），见 `docs/34-发布与更新架构.md`（开发文档，随源码分发）：
+0.0.2 起支持分层更新（程序层 / 资源层 / 模型层），0.0.3 继续支持，见 `docs/34-发布与更新架构.md`（开发文档，随源码分发）：
 
 - 启动后自动/手动检查更新（只查 AtomGit，状态栏版本号或「版本更新」入口）；有新版本时，版本弹窗可「下载并应用更新」；
 - `web/`、`assets/` 资源层热替换；程序层 / 运行时写入 `.new`，重启时替换；`models/`、`data/`、`logs/` 不动；应用失败会自动回滚；
@@ -228,7 +237,7 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 
 ## 开发
 
-源码将在后续版本开放。开发文档（架构、sidecar ABI、模型矩阵、发布流程）目前在私有工作区维护。
+源码将在后续版本开放（包括 tela fork 的 Qwen / TAEH3 改动）。开发文档（架构、sidecar ABI、模型矩阵、发布流程）目前在私有工作区维护。
 
 ---
 
