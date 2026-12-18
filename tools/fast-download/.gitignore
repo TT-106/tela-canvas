@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+fast_engine.log
+fast_engine.log.old

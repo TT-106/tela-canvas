@@ -8,9 +8,11 @@
 
 | 途径 | 适合 | 速度 |
 |---|---|---|
-| 应用内下载（设置 → 模型） | 图省事、能挂着等 | 走 hf-mirror，实测约 1.8 MB/s（20 GB ≈ 3 小时） |
+| 应用内下载（设置 → 模型） | 图省事、能挂着等 | 原生走 hf-mirror，实测约 1.8 MB/s（20 GB ≈ 3 小时）；可加装 `tools/fast-download` 加速组件（ModelScope 多连接，实测 25–30 MB/s） |
 | **让 Agent 帮你下**（§4） | 应用内太慢 | Agent 可走 ModelScope（实测 21 MB/s，20 GB ≈ 16 分钟）或带代理走 HF 原链 |
 | **夸克网盘**（§6） | 开了会员、想一次拖完 | 会员提速；含公开渠道下不到的社区权重 |
+
+> 可选：`tools/fast-download/` 提供不修改 `TelaCanvas.exe` 的外置下载加速组件（ModelScope 多连接 + 断点续传 + SHA256 校验 + 本地复用，未启动自动回退原生引擎），接入方式见该目录 README。
 
 **空间预算**：只跑文生视频最小集 **42.3 GB**；7 个内置预设全要 **90.6 GB**；本文列的全部文件 **281.2 GB**（按需下，别全下）。
 
@@ -22,7 +24,7 @@
 
 | 放到 | 文件 | 大小 | 加速源 | 下载 |
 |---|---|---:|:---:|---|
-| `models/diffusion_models/` | `minimax-h3-fl2va-int4.safetensors` | 11.78 GB | — | [HF镜像](https://hf-mirror.com/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-fl2va-int4.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-fl2va-int4.safetensors) |
+| `models/diffusion_models/` | `minimax-h3-fl2va-int4.safetensors` | 11.78 GB | ✅ | [加速](https://modelscope.cn/models/AntaresX/minimax-h3-tela-dit/resolve/master/dit/minimax-h3-fl2va-int4.safetensors) · [HF镜像](https://hf-mirror.com/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-fl2va-int4.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-fl2va-int4.safetensors) |
 | `models/text_encoders/` | `qwen3vl_32b_minimax_h3_int8_convrot.safetensors` | 27.14 GB | ✅ | [加速](https://modelscope.cn/models/Comfy-Org/MiniMax-H3/resolve/master/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors) · [HF镜像](https://hf-mirror.com/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors) · [HF原链](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors) |
 | `models/vae/` | `minimax_h3_video_vae_int8_convrot.safetensors` | 2.81 GB | ✅ | [加速](https://modelscope.cn/models/Comfy-Org/MiniMax-H3/resolve/master/vae/minimax_h3_video_vae_int8_convrot.safetensors) · [HF镜像](https://hf-mirror.com/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) · [HF原链](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) |
 | `models/vae/` | `minimax_h3_audio_vae_fp32.safetensors` | 0.61 GB | ✅ | [加速](https://modelscope.cn/models/Comfy-Org/MiniMax-H3/resolve/master/vae/minimax_h3_audio_vae_fp32.safetensors) · [HF镜像](https://hf-mirror.com/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) · [HF原链](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) |
@@ -74,11 +76,11 @@
 | `viggle_remake_edit_pruned_int8_convrot.safetensors` | 20.97 GB | ✅ | [加速](https://modelscope.cn/models/Viggle/Viggle-Remake/resolve/master/int8/viggle_remake_edit_pruned_int8_convrot.safetensors) · [HF镜像](https://hf-mirror.com/Viggle/Viggle-Remake/resolve/main/int8/viggle_remake_edit_pruned_int8_convrot.safetensors) · [HF原链](https://huggingface.co/Viggle/Viggle-Remake/resolve/main/int8/viggle_remake_edit_pruned_int8_convrot.safetensors) |
 | `minimax_h3_fl2va_pruned_int8_convrot.safetensors` | 20.97 GB | ✅ | [加速](https://modelscope.cn/models/Comfy-Org/MiniMax-H3/resolve/master/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors) · [HF镜像](https://hf-mirror.com/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors) · [HF原链](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors) |
 | `minimax_h3_ref2va_pruned_int8_convrot.safetensors` | 20.97 GB | ✅ | [加速](https://modelscope.cn/models/Comfy-Org/MiniMax-H3/resolve/master/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) · [HF镜像](https://hf-mirror.com/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) · [HF原链](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) |
-| `minimax-h3-image-int4.safetensors` | 11.79 GB | — | [HF镜像](https://hf-mirror.com/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-image-int4.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-image-int4.safetensors) |
-| `viggle-remake-swap-int4.safetensors` | 11.78 GB | — | [HF镜像](https://hf-mirror.com/sfumato-ai/Viggle-Remake-INT4/resolve/main/dit/viggle-remake-swap-int4.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/Viggle-Remake-INT4/resolve/main/dit/viggle-remake-swap-int4.safetensors) |
-| `viggle-remake-edit-int4.safetensors` | 11.78 GB | — | [HF镜像](https://hf-mirror.com/sfumato-ai/Viggle-Remake-INT4/resolve/main/dit/viggle-remake-edit-int4.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/Viggle-Remake-INT4/resolve/main/dit/viggle-remake-edit-int4.safetensors) |
-| `minimax-h3-fl2va-int4.safetensors` | 11.78 GB | — | [HF镜像](https://hf-mirror.com/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-fl2va-int4.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-fl2va-int4.safetensors) |
-| `minimax-h3-ref2va-int4.safetensors` | 11.77 GB | — | [HF镜像](https://hf-mirror.com/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-ref2va-int4.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-ref2va-int4.safetensors) |
+| `minimax-h3-image-int4.safetensors` | 11.79 GB | ✅ | [加速](https://modelscope.cn/models/AntaresX/minimax-h3-tela-dit/resolve/master/dit/minimax-h3-image-int4.safetensors) · [HF镜像](https://hf-mirror.com/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-image-int4.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-image-int4.safetensors) |
+| `viggle-remake-swap-int4.safetensors` | 11.78 GB | ✅ | [加速](https://modelscope.cn/models/AntaresX/minimax-h3-tela-dit/resolve/master/dit/viggle-remake-swap-int4.safetensors) · [HF镜像](https://hf-mirror.com/sfumato-ai/Viggle-Remake-INT4/resolve/main/dit/viggle-remake-swap-int4.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/Viggle-Remake-INT4/resolve/main/dit/viggle-remake-swap-int4.safetensors) |
+| `viggle-remake-edit-int4.safetensors` | 11.78 GB | ✅ | [加速](https://modelscope.cn/models/AntaresX/minimax-h3-tela-dit/resolve/master/dit/viggle-remake-edit-int4.safetensors) · [HF镜像](https://hf-mirror.com/sfumato-ai/Viggle-Remake-INT4/resolve/main/dit/viggle-remake-edit-int4.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/Viggle-Remake-INT4/resolve/main/dit/viggle-remake-edit-int4.safetensors) |
+| `minimax-h3-fl2va-int4.safetensors` | 11.78 GB | ✅ | [加速](https://modelscope.cn/models/AntaresX/minimax-h3-tela-dit/resolve/master/dit/minimax-h3-fl2va-int4.safetensors) · [HF镜像](https://hf-mirror.com/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-fl2va-int4.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-fl2va-int4.safetensors) |
+| `minimax-h3-ref2va-int4.safetensors` | 11.77 GB | ✅ | [加速](https://modelscope.cn/models/AntaresX/minimax-h3-tela-dit/resolve/master/dit/minimax-h3-ref2va-int4.safetensors) · [HF镜像](https://hf-mirror.com/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-ref2va-int4.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-ref2va-int4.safetensors) |
 
 ### 3.2 文本编码器（text_encoders/）
 
@@ -89,7 +91,7 @@
 | `qwen3vl_32b_minimax_h3_int8_convrot.safetensors` | 27.14 GB | ✅ | [加速](https://modelscope.cn/models/Comfy-Org/MiniMax-H3/resolve/master/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors) · [HF镜像](https://hf-mirror.com/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors) · [HF原链](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors) |
 | `qwen3vl_32b_minimax_h3_ultra_uncensored_heretic_int8_convrot.safetensors` | 26.36 GB | — | [HF镜像](https://hf-mirror.com/OTMFLY/Qwen3-VL-32B-Ultra-Heretic-MiniMax-H3-ComfyUI-INT8-ConvRot/resolve/main/qwen3vl_32b_minimax_h3_ultra_uncensored_heretic_int8_convrot.safetensors) · [HF原链](https://huggingface.co/OTMFLY/Qwen3-VL-32B-Ultra-Heretic-MiniMax-H3-ComfyUI-INT8-ConvRot/resolve/main/qwen3vl_32b_minimax_h3_ultra_uncensored_heretic_int8_convrot.safetensors) |
 | `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | 15.69 GB | ✅ | [加速](https://modelscope.cn/models/Comfy-Org/MiniMax-H3/resolve/master/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) · [HF镜像](https://hf-mirror.com/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) · [HF原链](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) |
-| `qwen3vl_32b_minimax_h3_int4.safetensors` | 14.73 GB | — | [HF镜像](https://hf-mirror.com/sfumato-ai/MiniMax-H3-INT4/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int4.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/MiniMax-H3-INT4/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int4.safetensors) |
+| `qwen3vl_32b_minimax_h3_int4.safetensors` | 14.73 GB | ✅ | [加速](https://modelscope.cn/models/AntaresX/minimax-h3-tela-dit/resolve/master/text_encoders/qwen3vl_32b_minimax_h3_int4.safetensors) · [HF镜像](https://hf-mirror.com/sfumato-ai/MiniMax-H3-INT4/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int4.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/MiniMax-H3-INT4/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_int4.safetensors) |
 
 > `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` 应用内下载页没登记（只有 RTX 50 系会自动选它），要用手动按上表链接下。
 
@@ -128,8 +130,8 @@
 
 | 文件 | 大小 | 加速源 | 下载 |
 |---|---:|:---:|---|
-| `anyflow2_h3_ref2va_33b_4step_bf16.safetensors` | 2.78 GB | — | [HF镜像](https://hf-mirror.com/sfumato-ai/AnyFlow2-H3-safetensors/resolve/main/anyflow2_h3_ref2va_33b_4step_bf16.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/AnyFlow2-H3-safetensors/resolve/main/anyflow2_h3_ref2va_33b_4step_bf16.safetensors) |
-| `anyflow2_h3_t2va_33b_4step_bf16.safetensors` | 2.78 GB | — | [HF镜像](https://hf-mirror.com/sfumato-ai/AnyFlow2-H3-safetensors/resolve/main/anyflow2_h3_t2va_33b_4step_bf16.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/AnyFlow2-H3-safetensors/resolve/main/anyflow2_h3_t2va_33b_4step_bf16.safetensors) |
+| `anyflow2_h3_ref2va_33b_4step_bf16.safetensors` | 2.78 GB | ✅ | [加速](https://modelscope.cn/models/AntaresX/minimax-h3-tela-dit/resolve/master/loras/anyflow2_h3_ref2va_33b_4step_bf16.safetensors) · [HF镜像](https://hf-mirror.com/sfumato-ai/AnyFlow2-H3-safetensors/resolve/main/anyflow2_h3_ref2va_33b_4step_bf16.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/AnyFlow2-H3-safetensors/resolve/main/anyflow2_h3_ref2va_33b_4step_bf16.safetensors) |
+| `anyflow2_h3_t2va_33b_4step_bf16.safetensors` | 2.78 GB | ✅ | [加速](https://modelscope.cn/models/AntaresX/minimax-h3-tela-dit/resolve/master/loras/anyflow2_h3_t2va_33b_4step_bf16.safetensors) · [HF镜像](https://hf-mirror.com/sfumato-ai/AnyFlow2-H3-safetensors/resolve/main/anyflow2_h3_t2va_33b_4step_bf16.safetensors) · [HF原链](https://huggingface.co/sfumato-ai/AnyFlow2-H3-safetensors/resolve/main/anyflow2_h3_t2va_33b_4step_bf16.safetensors) |
 | `pi_h3_1_5_2step_dwd_adapter_int8_convrot.safetensors` | 2.19 GB | ✅ | [加速](https://modelscope.cn/models/Lakonik/pi-H3/resolve/master/pi_h3_1_5_2step_dwd_adapter_int8_convrot.safetensors) · [HF镜像](https://hf-mirror.com/Lakonik/pi-H3/resolve/main/pi_h3_1_5_2step_dwd_adapter_int8_convrot.safetensors) · [HF原链](https://huggingface.co/Lakonik/pi-H3/resolve/main/pi_h3_1_5_2step_dwd_adapter_int8_convrot.safetensors) |
 | `pi_h3_1_5_4step_dwd_adapter_int8_convrot.safetensors` | 2.19 GB | ✅ | [加速](https://modelscope.cn/models/Lakonik/pi-H3/resolve/master/pi_h3_1_5_4step_dwd_adapter_int8_convrot.safetensors) · [HF镜像](https://hf-mirror.com/Lakonik/pi-H3/resolve/main/pi_h3_1_5_4step_dwd_adapter_int8_convrot.safetensors) · [HF原链](https://huggingface.co/Lakonik/pi-H3/resolve/main/pi_h3_1_5_4step_dwd_adapter_int8_convrot.safetensors) |
 | `dmad_minimax_h3_8step_full_critic_comfyui.safetensors` | 1.96 GB | — | [HF镜像](https://hf-mirror.com/ZhengmingYu/DMAD/resolve/main/minimax_h3/dmad_minimax_h3_8step_full_critic_comfyui.safetensors) · [HF原链](https://huggingface.co/ZhengmingYu/DMAD/resolve/main/minimax_h3/dmad_minimax_h3_8step_full_critic_comfyui.safetensors) |
@@ -154,6 +156,7 @@
 
 要下的文件（最小集，共 4 个，约 42 GB）：
 - models/diffusion_models/minimax-h3-fl2va-int4.safetensors   11.78 GB
+    ModelScope: https://modelscope.cn/models/AntaresX/minimax-h3-tela-dit/resolve/master/dit/minimax-h3-fl2va-int4.safetensors
     HF镜像:     https://hf-mirror.com/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-fl2va-int4.safetensors
     sha256:     2ac9f51e2aa70aa4e2808fd0c8d3f8d45965a5b5bf2e2242728fb0bccee47153
 - models/text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors   27.14 GB
@@ -178,11 +181,11 @@
 6. 每下完一个，报告：文件名 / 实际大小 / sha256 一致与否；全下完再给一句总结。
 
 空间和网速都允许的话，可以再多下这几个（可选）：
-- models/diffusion_models/minimax-h3-image-int4.safetensors   11.79 GB   HF镜像: https://hf-mirror.com/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-image-int4.safetensors
+- models/diffusion_models/minimax-h3-image-int4.safetensors   11.79 GB   ModelScope: https://modelscope.cn/models/AntaresX/minimax-h3-tela-dit/resolve/master/dit/minimax-h3-image-int4.safetensors   HF镜像: https://hf-mirror.com/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-image-int4.safetensors
 - models/vae/minimax_h3_image_vae_fp16.safetensors   1.17 GB   HF镜像: https://hf-mirror.com/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors   ModelScope: https://modelscope.cn/models/Comfy-Org/MiniMax-H3-Image/resolve/master/vae/minimax_h3_image_vae_fp16.safetensors
-- models/diffusion_models/minimax-h3-ref2va-int4.safetensors   11.77 GB   HF镜像: https://hf-mirror.com/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-ref2va-int4.safetensors
-- models/diffusion_models/viggle-remake-edit-int4.safetensors   11.78 GB   HF镜像: https://hf-mirror.com/sfumato-ai/Viggle-Remake-INT4/resolve/main/dit/viggle-remake-edit-int4.safetensors
-- models/diffusion_models/viggle-remake-swap-int4.safetensors   11.78 GB   HF镜像: https://hf-mirror.com/sfumato-ai/Viggle-Remake-INT4/resolve/main/dit/viggle-remake-swap-int4.safetensors
+- models/diffusion_models/minimax-h3-ref2va-int4.safetensors   11.77 GB   ModelScope: https://modelscope.cn/models/AntaresX/minimax-h3-tela-dit/resolve/master/dit/minimax-h3-ref2va-int4.safetensors   HF镜像: https://hf-mirror.com/sfumato-ai/MiniMax-H3-INT4/resolve/main/dit/minimax-h3-ref2va-int4.safetensors
+- models/diffusion_models/viggle-remake-edit-int4.safetensors   11.78 GB   ModelScope: https://modelscope.cn/models/AntaresX/minimax-h3-tela-dit/resolve/master/dit/viggle-remake-edit-int4.safetensors   HF镜像: https://hf-mirror.com/sfumato-ai/Viggle-Remake-INT4/resolve/main/dit/viggle-remake-edit-int4.safetensors
+- models/diffusion_models/viggle-remake-swap-int4.safetensors   11.78 GB   ModelScope: https://modelscope.cn/models/AntaresX/minimax-h3-tela-dit/resolve/master/dit/viggle-remake-swap-int4.safetensors   HF镜像: https://hf-mirror.com/sfumato-ai/Viggle-Remake-INT4/resolve/main/dit/viggle-remake-swap-int4.safetensors
 ```
 
 Agent 只拿到这份 MD 也能干活；如果它能读文件，让它直接读同目录的 `MODELS.json`（机器可读，字段见 §8.2）更省事。
