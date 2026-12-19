@@ -138,6 +138,24 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> dict[str, Any]:
     return cfg
 
 
+def _as_dict(value: Any) -> dict[str, Any]:
+    """把资产文件里的对象字段收敛成 dict，非法形态当空处理。"""
+    return value if isinstance(value, dict) else {}
+
+
+def _as_list(value: Any) -> list[Any]:
+    """把资产文件里的数组字段收敛成 list，非法形态当空处理。"""
+    return value if isinstance(value, list) else []
+
+
+def _to_int(value: Any, default: int = 0) -> int:
+    """把资产文件里的数值字段安全转成 int。"""
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
 def resolve_models_root(cli_value: Optional[str], config: dict[str, Any]) -> Path:
     """确定模型根目录：命令行 > settings.json > 网关环境变量 > 默认 models/。
 
@@ -156,24 +174,6 @@ def resolve_models_root(cli_value: Optional[str], config: dict[str, Any]) -> Pat
     if env_root:
         return Path(env_root).expanduser()
     return APP_DIR / "models"
-
-
-def _as_dict(value: Any) -> dict[str, Any]:
-    """把资产文件里的对象字段收敛成 dict，非法形态当空处理。"""
-    return value if isinstance(value, dict) else {}
-
-
-def _as_list(value: Any) -> list[Any]:
-    """把资产文件里的数组字段收敛成 list，非法形态当空处理。"""
-    return value if isinstance(value, list) else []
-
-
-def _to_int(value: Any, default: int = 0) -> int:
-    """把资产文件里的数值字段安全转成 int。"""
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return default
 
 
 def _dedupe_sources(sources: list[dict[str, str]]) -> list[dict[str, str]]:
