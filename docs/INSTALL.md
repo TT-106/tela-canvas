@@ -36,6 +36,19 @@ Agent 需要更多上下文时，让它读本文件与仓库 README。
 1. **应用内**：设置 → 模型下载，按提示勾选缺失文件下载（加速引擎优先 ModelScope 多连接，支持断点续传、进度恢复、取消，并自动复用本机 SHA256 一致的同名模型，可在 `engine/config.json` 的 `reuseRoots` 填入本机 ComfyUI `models` 目录；需本机有 Python 3，无 Python 时自动回退原生 Go 引擎）；
 2. **Agent 代下**：把解压目录里的 `MODELS.md` 交给 Agent，让它按清单下载到 `models/` 对应子目录；也可以自己从网盘/夸克拷贝。
 
+### 加速引擎参数（`engine/config.json`，可选）
+
+| 键 | 默认 | 说明 |
+|---|---|---|
+| `host` / `port` | `127.0.0.1` / `7417` | 只监听回环地址；前端接管脚本按这个地址探活 |
+| `connections` | `8` | ModelScope 等多连接的并发分片数（1–32） |
+| `hfConnections` | `16` | hf-mirror / huggingface 源的并发分片数（1–64） |
+| `segmentMb` | `8` | 每个分片大小（MB），越大越省请求、重试代价越高 |
+| `reserveBytes` | `1073741824` | 开始下载前要保留的磁盘余量（字节） |
+| `reuseRoots` | `[]` | 本机已有模型目录，大小 + SHA256 完全一致才复制复用 |
+
+模型目录的判定顺序：`--models-root` 参数 > `data/settings/settings.json` 里的模型目录 > 环境变量 `TELA_CANVAS_TELA_MODELS`（`start-gateway*.bat` 会按 `--tela-models` 写入）> 程序目录 `models/`。改完配置需重启加速引擎（`stop-service.cmd` 后重新启动，或重启 TelaCanvas）。
+
 模型目录结构：
 
 ```

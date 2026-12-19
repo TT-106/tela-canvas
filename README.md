@@ -252,6 +252,25 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 
 源码将在后续版本开放（包括 tela fork 的 Qwen / TAEH3 改动）。开发文档（架构、sidecar ABI、模型矩阵、发布流程）目前在私有工作区维护。
 
+本仓库当前可以单独运行和自检的是随包「加速下载引擎」与浏览器接管脚本（纯标准库 / 无第三方依赖）：
+
+```
+engine/fast_engine.py       加速引擎（Python 3.9+，仅标准库），默认 127.0.0.1:7417
+engine/verify_sources.py    探测 ModelScope 镜像并写回 assets/models-registry.json
+web/fast-engine.js          浏览器端接管 /api/models/* 的脚本；引擎不可用时完全不介入
+tests/fast-engine.test.mjs  接管脚本的 node:test 用例（最小 DOM/fetch 桩）
+```
+
+```bash
+python3 engine/fast_engine.py --list                    # 列出缺失/已安装模型
+python3 engine/fast_engine.py --serve                   # 启动 7417 引擎
+python3 engine/verify_sources.py --dry-run              # 只校验 ModelScope 源，不写回
+python3 -m unittest discover -s engine -p 'test_*.py'   # 引擎单元测试（离线，临时目录）
+node --test tests/fast-engine.test.mjs                  # 接管脚本测试
+```
+
+引擎配置见 `engine/config.json`（`connections` / `hfConnections` / `segmentMb` / `reserveBytes` / `reuseRoots`，含义见 `INSTALL.md`）；模型目录优先级：`--models-root` > `data/settings/settings.json` > `TELA_CANVAS_TELA_MODELS` > 程序目录 `models/`。
+
 ---
 
 ## 交流群
