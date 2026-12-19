@@ -256,7 +256,7 @@ FFmpeg 是 GPL 程序，源码与编译配置见 gyan.dev 的对应构建页；�
 
 ```
 engine/fast_engine.py       加速引擎（Python 3.9+，仅标准库），默认 127.0.0.1:7417
-engine/verify_sources.py    探测 ModelScope 镜像并写回 assets/models-registry.json
+engine/verify_sources.py    探测 ModelScope 镜像并写回 assets/models-registry.json（需要外网）
 web/fast-engine.js          浏览器端接管 /api/models/* 的脚本；引擎不可用时完全不介入
 tests/fast-engine.test.mjs  接管脚本的 node:test 用例（最小 DOM/fetch 桩）
 ```
