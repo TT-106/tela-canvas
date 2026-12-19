@@ -603,6 +603,10 @@ class BatchManager:
             files = list(dict.fromkeys(files))
             unknown = [f for f in files if f not in self.catalog]
             if unknown:
+                # assets/ 可热更新：清单变了但引擎没重启时，先按磁盘上的最新清单补齐
+                self.catalog.update(build_catalog(self.models_root))
+                unknown = [f for f in files if f not in self.catalog]
+            if unknown:
                 raise ValueError(f"未知文件：{', '.join(unknown[:3])}")
             entries = [self.catalog[f] for f in files]
             items = []

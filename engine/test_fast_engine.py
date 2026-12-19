@@ -598,6 +598,46 @@ class FastEngineTests(unittest.TestCase):
             with mock.patch.dict(os.environ, {fe.MODELS_ROOT_ENV: env_root}):
                 self.assertEqual(fe.resolve_models_root(None, fe.DEFAULT_CONFIG), Path(env_root))
 
+    def test_unknown_file_reloads_catalog(self) -> None:
+        """清单热更新后，未重启引擎也能下载新增文件。"""
+        payload = make_payload(512 * 1024 + 7)
+        sha = hashlib.sha256(payload).hexdigest()
+        srv = RangeServer(payload)
+        self.servers.append(srv)
+        models_path = self.tmp / "MODELS.json"
+        registry_path = self.tmp / "models-registry.json"
+        models_path.write_text(
+            json.dumps(
+                {
+                    "files": [
+                        {
+                            "file": "hot.safetensors",
+                            "dir": "vae",
+                            "label": "热更新模型",
+                            "kind": "videoVae",
+                            "sizeBytes": len(payload),
+                            "sha256": sha,
+                            "urls": {"hfMirror": srv.base + "/good/hot"},
+                        }
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        registry_path.write_text(json.dumps({"sources": []}), encoding="utf-8")
+
+        manager = self.make_manager({}, connections=2)
+        with mock.patch.object(fe, "MODELS_JSON_PATH", models_path), mock.patch.object(
+            fe, "REGISTRY_JSON_PATH", registry_path
+        ):
+            manager.start(["hot.safetensors"])
+            snap = self.wait_batch(manager)
+            self.assertEqual(snap["status"], "completed", snap)
+            self.assertEqual((self.models / "vae" / "hot.safetensors").read_bytes(), payload)
+            # 仍然不认识的文件照旧报错，不会无限重试
+            with self.assertRaises(ValueError):
+                manager.start(["still-unknown.safetensors"])
+
     def test_http_api(self) -> None:
         payload = make_payload(2 * 1024 * 1024 + 3)
         sha = hashlib.sha256(payload).hexdigest()
