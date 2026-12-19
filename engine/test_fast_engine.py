@@ -638,6 +638,38 @@ class FastEngineTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 manager.start(["still-unknown.safetensors"])
 
+    def test_polling_requests_not_written_to_log(self) -> None:
+        """轮询接口不写日志（避免 2MB 日志被刷掉），出错时仍然留痕。"""
+        manager = self.make_manager({})
+        server = fe.FastEngineServer(("127.0.0.1", 0), manager)
+        server.daemon_threads = True
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+        log_path = self.tmp / "engine.log"
+
+        def get(path: str) -> int:
+            req = urllib.request.Request(base + path, headers={"X-Fast-Engine": "1"})
+            try:
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    return resp.status
+            except urllib.error.HTTPError as exc:
+                exc.close()
+                return exc.code
+
+        try:
+            with mock.patch.object(fe, "LOG_PATH", log_path):
+                for _ in range(3):
+                    self.assertEqual(get("/api/fast/health"), 200)
+                    self.assertEqual(get("/api/models/downloads/current"), 200)
+                self.assertEqual(get("/api/models/downloads/missing"), 404)
+        finally:
+            server.shutdown()
+            server.server_close()
+        text = log_path.read_text(encoding="utf-8")
+        self.assertNotIn("/api/fast/health", text)
+        self.assertNotIn("/api/models/downloads/current", text)
+        self.assertIn("404", text)
+
     def test_http_api(self) -> None:
         payload = make_payload(2 * 1024 * 1024 + 3)
         sha = hashlib.sha256(payload).hexdigest()

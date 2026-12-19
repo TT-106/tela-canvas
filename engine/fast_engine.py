@@ -1159,7 +1159,14 @@ class FastEngineHandler(BaseHTTPRequestHandler):
     server: FastEngineServer
 
     def log_message(self, fmt: str, *args: Any) -> None:  # noqa: A003
+        """记录请求日志；前端轮询接口不写，否则 2MB 日志会被每秒一次的轮询刷掉。"""
+        if self.command == "GET" and self._is_poll_path():
+            return
         log("http " + (fmt % args))
+
+    def _is_poll_path(self) -> bool:
+        path = (self.path or "").split("?", 1)[0]
+        return path == "/api/fast/health" or path.startswith("/api/models/downloads")
 
     def _send_cors(self) -> None:
         origin = self.headers.get("Origin")
@@ -1188,6 +1195,7 @@ class FastEngineHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _send_error_json(self, status: int, message: str) -> None:
+        log(f"http {status} {self.command} {self.path}：{message}")
         self._send_json(status, {"error": {"message": message}})
 
     def _check_header(self) -> bool:
