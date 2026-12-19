@@ -1086,9 +1086,11 @@ class BatchManager:
 # HTTP 服务：接管前端模型下载接口
 # ==============================================================================
 def _is_allowed_origin(origin: str) -> bool:
-    """只接受本机回环网关页面的跨域来源（以及无 Origin 的本机客户端）。"""
-    if origin == "null":
-        return True
+    """只接受本机回环网关页面的跨域来源（以及无 Origin 的本机客户端）。
+
+    "null" 来源（file:// 页面、sandbox 化 iframe）一律拒绝：任意网页都能用
+    sandbox iframe 伪造该来源访问 127.0.0.1，不能当成本机可信来源。
+    """
     try:
         parsed = urllib.parse.urlsplit(origin)
     except ValueError:

@@ -488,6 +488,17 @@ class FastEngineTests(unittest.TestCase):
         self.assertEqual(sibling["target"].read_bytes(), payload)
         self.assertIn("broken.safetensors", snap["error"])
 
+    def test_origin_allowlist(self) -> None:
+        """只允许回环 http(s) 来源；null（sandbox iframe / file://）不算本机可信来源。"""
+        self.assertTrue(fe._is_allowed_origin("http://127.0.0.1:7416"))
+        self.assertTrue(fe._is_allowed_origin("http://localhost:7416"))
+        self.assertTrue(fe._is_allowed_origin("https://[::1]:7416"))
+        self.assertFalse(fe._is_allowed_origin("null"))
+        self.assertFalse(fe._is_allowed_origin("http://evil.example"))
+        self.assertFalse(fe._is_allowed_origin("http://127.0.0.1.evil.example"))
+        self.assertFalse(fe._is_allowed_origin("file://"))
+        self.assertFalse(fe._is_allowed_origin(""))
+
     def test_http_api(self) -> None:
         payload = make_payload(2 * 1024 * 1024 + 3)
         sha = hashlib.sha256(payload).hexdigest()
@@ -569,6 +580,23 @@ class FastEngineTests(unittest.TestCase):
             self.assertEqual(evil_get_err.exception.code, 403)
             self.assertIsNone(evil_get_err.exception.headers.get("Access-Control-Allow-Origin"))
             evil_get_err.exception.close()
+            # "null" 来源（sandbox iframe / file://）任何网页都能伪造，必须拒绝
+            null_opt = urllib.request.Request(
+                base + "/api/models/downloads", method="OPTIONS", headers={"Origin": "null"}
+            )
+            with self.assertRaises(urllib.error.HTTPError) as null_err:
+                urllib.request.urlopen(null_opt, timeout=5)
+            self.assertEqual(null_err.exception.code, 403)
+            self.assertIsNone(null_err.exception.headers.get("Access-Control-Allow-Origin"))
+            null_err.exception.close()
+            null_get = urllib.request.Request(
+                base + "/api/fast/health",
+                headers={"X-Fast-Engine": "1", "Origin": "null"},
+            )
+            with self.assertRaises(urllib.error.HTTPError) as null_get_err:
+                urllib.request.urlopen(null_get, timeout=5)
+            self.assertEqual(null_get_err.exception.code, 403)
+            null_get_err.exception.close()
         finally:
             server.shutdown()
             server.server_close()
