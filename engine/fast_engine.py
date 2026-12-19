@@ -289,6 +289,36 @@ def _cleanup_download_aux(final: Path) -> None:
             pass
 
 
+def read_resume_state(
+    state: Any, entry: dict[str, Any], total: int, part_size: int
+) -> Optional[tuple[int, set[int]]]:
+    """校验并解析断点状态，返回 (base, done)；不属于当前文件/内容时返回 None。
+
+    断点目录是按文件名复用的，换源后同名文件的内容可能已经变了。只有总大小、
+    文件名、SHA256 都对得上才允许续传；旧版本写入的状态没有 sha256 字段，此时
+    退化成"文件名 + 大小"判定，保持既有断点可用。
+    """
+    if not isinstance(state, dict) or part_size != total:
+        return None
+    try:
+        if int(state.get("total") or 0) != total:
+            return None
+        base = int(state.get("base") or 0)
+        done = {int(x) for x in state.get("done") or []}
+    except (TypeError, ValueError):
+        return None
+    if not 0 <= base <= total or any(idx < 0 for idx in done):
+        return None
+    name = state.get("file")
+    if name and str(name) != str(entry.get("file") or ""):
+        return None
+    expected_sha = str(entry.get("sha256") or "").lower()
+    state_sha = str(state.get("sha256") or "").lower()
+    if expected_sha and state_sha and state_sha != expected_sha:
+        return None
+    return base, done
+
+
 def _parse_content_range(header: str) -> Optional[tuple[int, int, Optional[int]]]:
     """解析 HTTP Content-Range 头，返回 (start, end, total)，无法解析时返回 None。"""
     match = re.fullmatch(r"bytes\s+(\d+)-(\d+)/(\d+|\*)", (header or "").strip())
@@ -770,23 +800,19 @@ class BatchManager:
         done: set[int] = set()
         seg_size = int(self.config["segmentMb"]) * 1024 * 1024
         if part.exists() and state_path.exists():
-            state = load_json(state_path, None)
-            if (
-                isinstance(state, dict)
-                and int(state.get("total") or 0) == total
-                and 0 <= int(state.get("base") or 0) <= total
-                and part.stat().st_size == total
-            ):
-                base = int(state.get("base") or 0)
-                done = {int(x) for x in state.get("done", [])}
+            resume = read_resume_state(
+                load_json(state_path, None), entry, total, part.stat().st_size
+            )
+            if resume is not None:
+                base, done = resume
                 log(f"断点续传 {entry['file']}: 已完成 {len(done)} 片，起点 {base}")
             else:
+                log(f"丢弃与当前源不匹配的断点状态：{entry['file']}")
                 try:
                     part.unlink()
                     state_path.unlink()
                 except OSError:
                     pass
-                done = set()
         if not part.exists():
             imported = False
             gw_part = Path(str(final) + ".part")
@@ -853,6 +879,7 @@ class BatchManager:
                     "total": total,
                     "base": base,
                     "done": sorted(done),
+                    "sha256": str(entry.get("sha256") or ""),
                     "updatedAt": now,
                 }
                 tmp = Path(f"{state_path}.{threading.get_ident()}.tmp")

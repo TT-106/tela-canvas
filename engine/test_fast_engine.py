@@ -406,6 +406,64 @@ class FastEngineTests(unittest.TestCase):
         finally:
             first.server_close()
 
+    def test_resume_state_with_other_sha_discarded(self) -> None:
+        """换源后内容变化（SHA256 不同）时不能复用旧分片，必须整段重下。"""
+        payload = make_payload(2 * 1024 * 1024 + 9)
+        sha = hashlib.sha256(payload).hexdigest()
+        srv = RangeServer(payload)
+        self.servers.append(srv)
+        entry = self.make_entry(
+            "stale.safetensors", len(payload), sha, [("Good", srv.base + "/good/stale")]
+        )
+        entry["target"].parent.mkdir(parents=True, exist_ok=True)
+        part = Path(str(entry["target"]) + ".fastpart")
+        state_path = Path(str(entry["target"]) + ".fastpart.json")
+        # 大小正确但内容是脏的分片 + 指向另一份内容的断点状态
+        with part.open("wb") as fh:
+            fh.truncate(len(payload))
+        state_path.write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "file": "stale.safetensors",
+                    "total": len(payload),
+                    "base": 0,
+                    "done": [0],
+                    "sha256": "0" * 64,
+                    "updatedAt": time.time(),
+                }
+            ),
+            encoding="utf-8",
+        )
+        manager = self.make_manager({"stale.safetensors": entry}, connections=2)
+        manager.start(["stale.safetensors"])
+        snap = self.wait_batch(manager)
+        self.assertEqual(snap["status"], "completed", snap)
+        self.assertEqual(entry["target"].read_bytes(), payload)
+        # 第一片必须重新请求（seg_size=1MB），不能沿用脏分片
+        self.assertIn("bytes=0-1048575", [rng for _, rng in srv.requests])
+
+    def test_read_resume_state_validation(self) -> None:
+        """断点状态只接受属于当前文件且格式合法的记录。"""
+        entry = {"file": "a.safetensors", "sha256": "AB" * 32}
+        good = {
+            "total": 10,
+            "base": 0,
+            "done": [0, 1],
+            "file": "a.safetensors",
+            "sha256": "ab" * 32,
+        }
+        self.assertEqual(fe.read_resume_state(good, entry, 10, 10), (0, {0, 1}))
+        self.assertIsNone(fe.read_resume_state(None, entry, 10, 10))
+        self.assertIsNone(fe.read_resume_state({"total": 9}, entry, 10, 10))
+        self.assertIsNone(fe.read_resume_state({"total": 10, "done": ["x"]}, entry, 10, 10))
+        self.assertIsNone(fe.read_resume_state({"total": 10, "file": "b.safetensors"}, entry, 10, 10))
+        self.assertIsNone(fe.read_resume_state({"total": 10, "sha256": "cd" * 32}, entry, 10, 10))
+        self.assertIsNone(fe.read_resume_state({"total": 10}, entry, 10, 9))
+        self.assertIsNone(fe.read_resume_state({"total": 10, "base": 11}, entry, 10, 10))
+        # 旧版本状态没有 sha256 字段：保持可续传
+        self.assertEqual(fe.read_resume_state({"total": 10}, entry, 10, 10), (0, set()))
+
     def test_batch_continues_after_item_failure(self) -> None:
         """单个文件失败（无可用源）不应中断批次内其余文件的下载。"""
         payload = make_payload(1024 * 1024 + 5)
