@@ -76,7 +76,10 @@ class RangeServer:
                     self.send_response(200)
                     self.send_header("Content-Length", str(total))
                     self.end_headers()
-                    self.wfile.write(outer.payload)
+                    try:
+                        self.wfile.write(outer.payload)
+                    except (BrokenPipeError, ConnectionResetError):
+                        pass
                     return
                 start_s, _, end_s = rng[len("bytes="):].partition("-")
                 start = int(start_s)
@@ -498,6 +501,72 @@ class FastEngineTests(unittest.TestCase):
         self.assertFalse(fe._is_allowed_origin("http://127.0.0.1.evil.example"))
         self.assertFalse(fe._is_allowed_origin("file://"))
         self.assertFalse(fe._is_allowed_origin(""))
+
+    def test_build_catalog_tolerates_broken_assets(self) -> None:
+        """assets 结构写坏时只跳过坏条目，不抛异常（避免引擎启动被阻断）。"""
+        models_path = self.tmp / "MODELS.json"
+        registry_path = self.tmp / "models-registry.json"
+        models_path.write_text(
+            json.dumps(
+                {
+                    "files": [
+                        {"file": "ok.safetensors", "dir": "vae", "sizeBytes": "bad", "sha256": "AB"},
+                        {"file": "", "dir": "vae"},
+                        {"dir": "vae"},
+                        "not-a-dict",
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        registry_path.write_text(
+            json.dumps(
+                {
+                    "sources": [
+                        {"file": "ok.safetensors", "kind": "videoVae", "label": "OK"},
+                        {"file": "loose.safetensors", "kind": "LoRA", "sizeBytes": None},
+                        "junk",
+                        None,
+                        {"label": "缺文件名"},
+                    ],
+                    "optional": None,
+                }
+            ),
+            encoding="utf-8",
+        )
+        with mock.patch.object(fe, "MODELS_JSON_PATH", models_path), mock.patch.object(
+            fe, "REGISTRY_JSON_PATH", registry_path
+        ):
+            catalog = fe.build_catalog(self.models)
+        self.assertEqual(set(catalog), {"ok.safetensors", "loose.safetensors"})
+        self.assertEqual(catalog["ok.safetensors"]["dir"], "vae")
+        self.assertEqual(catalog["ok.safetensors"]["sizeBytes"], 0)
+        self.assertEqual(catalog["ok.safetensors"]["label"], "OK")
+        self.assertEqual(catalog["loose.safetensors"]["dir"], "loras")
+        self.assertFalse(catalog["loose.safetensors"]["exactSize"])
+
+    def test_build_catalog_with_unreadable_assets(self) -> None:
+        """两个资产文件都读不出来时返回空目录，而不是抛异常。"""
+        models_path = self.tmp / "MODELS.json"
+        registry_path = self.tmp / "models-registry.json"
+        models_path.write_text("{不是 JSON", encoding="utf-8")
+        registry_path.write_text("[]", encoding="utf-8")
+        with mock.patch.object(fe, "MODELS_JSON_PATH", models_path), mock.patch.object(
+            fe, "REGISTRY_JSON_PATH", registry_path
+        ):
+            self.assertEqual(fe.build_catalog(self.models), {})
+
+    def test_entry_sources_priority_and_dedupe(self) -> None:
+        """下载源按 ModelScope -> hf-mirror -> HuggingFace 排序，并按 URL 去重。"""
+        meta = {"urls": {"hfMirror": "https://hf-mirror.com/a", "huggingFace": "https://hf-mirror.com/a"}}
+        reg = {"urlOverride": "https://modelscope.cn/x", "repo": "o/r", "repoPath": "p", "manual": True}
+        self.assertEqual(
+            [s["name"] for s in fe._entry_sources(meta, reg)], ["ModelScope", "hf-mirror"]
+        )
+        # 手动（网盘）条目不会自动拼 hf-mirror 地址
+        self.assertEqual(fe._entry_sources(None, {"repo": "o/r", "repoPath": "p", "manual": True}), [])
+        # urls 形态非法时退化成空源，不抛异常
+        self.assertEqual(fe._entry_sources({"urls": "bad"}, None), [])
 
     def test_http_api(self) -> None:
         payload = make_payload(2 * 1024 * 1024 + 3)

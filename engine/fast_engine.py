@@ -149,6 +149,24 @@ def resolve_models_root(cli_value: Optional[str], config: dict[str, Any]) -> Pat
     return APP_DIR / "models"
 
 
+def _as_dict(value: Any) -> dict[str, Any]:
+    """把资产文件里的对象字段收敛成 dict，非法形态当空处理。"""
+    return value if isinstance(value, dict) else {}
+
+
+def _as_list(value: Any) -> list[Any]:
+    """把资产文件里的数组字段收敛成 list，非法形态当空处理。"""
+    return value if isinstance(value, list) else []
+
+
+def _to_int(value: Any, default: int = 0) -> int:
+    """把资产文件里的数值字段安全转成 int。"""
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
 def _dedupe_sources(sources: list[dict[str, str]]) -> list[dict[str, str]]:
     """按 URL 去重并保持优先级顺序。"""
     seen: set[str] = set()
@@ -166,8 +184,9 @@ def _entry_sources(
     meta: Optional[dict[str, Any]], reg: Optional[dict[str, Any]]
 ) -> list[dict[str, str]]:
     """按优先级组合 ModelScope / hf-mirror / HuggingFace 下载源并去重。"""
-    urls = (meta or {}).get("urls") or {}
-    reg = reg or {}
+    meta = _as_dict(meta)
+    urls = _as_dict(meta.get("urls"))
+    reg = _as_dict(reg)
     sources: list[dict[str, str]] = []
     if reg.get("urlOverride"):
         sources.append({"name": "ModelScope", "url": str(reg["urlOverride"])})
@@ -188,28 +207,40 @@ def _entry_sources(
 
 
 def build_catalog(models_root: Path) -> dict[str, dict[str, Any]]:
-    """合并 MODELS.json 与 models-registry.json，生成文件 -> 条目目录。"""
-    models_doc = load_json(MODELS_JSON_PATH, {}) or {}
-    models_by_file = {f["file"]: f for f in models_doc.get("files", []) if f.get("file")}
-    registry = load_json(REGISTRY_JSON_PATH, {}) or {}
-    reg_entries = list(registry.get("sources", [])) + list(registry.get("optional", []))
+    """合并 MODELS.json 与 models-registry.json，生成文件 -> 条目目录。
+
+    assets/ 支持热更新，结构写坏时只跳过坏条目，不让引擎启动直接崩掉。
+    """
+    models_doc = _as_dict(load_json(MODELS_JSON_PATH, {}))
+    models_by_file = {
+        str(f["file"]): f
+        for f in _as_list(models_doc.get("files"))
+        if isinstance(f, dict) and f.get("file")
+    }
+    registry = _as_dict(load_json(REGISTRY_JSON_PATH, {}))
+    reg_entries = [
+        reg
+        for reg in _as_list(registry.get("sources")) + _as_list(registry.get("optional"))
+        if isinstance(reg, dict)
+    ]
 
     catalog: dict[str, dict[str, Any]] = {}
     for reg in reg_entries:
         name = reg.get("file")
         if not name:
             continue
+        name = str(name)
         meta = models_by_file.get(name)
-        if meta:
+        if isinstance(meta, dict):
             dir_name = str(meta.get("dir") or KIND_DIRS.get(reg.get("kind"), "diffusion_models"))
             label = str(reg.get("label") or meta.get("label") or name)
-            size_bytes = int(meta.get("sizeBytes") or 0)
+            size_bytes = _to_int(meta.get("sizeBytes"))
             sha256 = str(meta.get("sha256") or "")
             exact_size = True
         else:
             dir_name = KIND_DIRS.get(str(reg.get("kind") or ""), "diffusion_models")
             label = str(reg.get("label") or name)
-            size_bytes = int(reg.get("sizeBytes") or 0)
+            size_bytes = _to_int(reg.get("sizeBytes"))
             sha256 = str(reg.get("sha256") or "")
             exact_size = False
 
@@ -221,13 +252,13 @@ def build_catalog(models_root: Path) -> dict[str, dict[str, Any]]:
             "sizeBytes": size_bytes,
             "sha256": sha256,
             "exactSize": exact_size,
-            "sources": _entry_sources(meta, reg),
+            "sources": _entry_sources(meta if isinstance(meta, dict) else None, reg),
             "target": models_root / dir_name / name,
         }
 
     # MODELS.json 里有但注册表没列的文件也纳入目录
     for name, meta in models_by_file.items():
-        if name in catalog:
+        if name in catalog or not isinstance(meta, dict):
             continue
         dir_name = str(meta.get("dir") or "diffusion_models")
         catalog[name] = {
@@ -235,7 +266,7 @@ def build_catalog(models_root: Path) -> dict[str, dict[str, Any]]:
             "dir": dir_name,
             "label": str(meta.get("label") or name),
             "kind": str(meta.get("kind") or ""),
-            "sizeBytes": int(meta.get("sizeBytes") or 0),
+            "sizeBytes": _to_int(meta.get("sizeBytes")),
             "sha256": str(meta.get("sha256") or ""),
             "exactSize": True,
             "sources": _entry_sources(meta, None),
