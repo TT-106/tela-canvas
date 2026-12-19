@@ -33,7 +33,7 @@ Agent 需要更多上下文时，让它读本文件与仓库 README。
 
 首次打开画布后，任何预设都会提示缺件。两种下载方式：
 
-1. **应用内**：设置 → 模型下载，按提示勾选缺失文件下载（支持断点续传、进度恢复）；
+1. **应用内**：设置 → 模型下载，按提示勾选缺失文件下载（加速引擎优先 ModelScope 多连接，支持断点续传、进度恢复、取消，并自动复用本机 SHA256 一致的同名模型，可在 `engine/config.json` 的 `reuseRoots` 填入本机 ComfyUI `models` 目录；需本机有 Python 3，无 Python 时自动回退原生 Go 引擎）；
 2. **Agent 代下**：把解压目录里的 `MODELS.md` 交给 Agent，让它按清单下载到 `models/` 对应子目录；也可以自己从网盘/夸克拷贝。
 
 模型目录结构：
@@ -56,8 +56,9 @@ models/
 TeleCanvas/
   TelaCanvas.exe        网关（内嵌 Web UI、预设、提示词模板）
   TelaCanvasPanel.exe   Windows 管理面板（窗口/托盘；启停、日志、启动设置）
-  web/                  外置前端资源
+  web/                  外置前端资源（fast-engine.js 为加速引擎接管脚本）
   assets/               预设/能力/模型清单/提示词模板（可热更新）
+  engine/               加速下载引擎（fast_engine.py、config.json、verify_sources.py、启动脚本）
   start-gateway.bat     启动（可改端口/口令）
   stop-gateway.bat      停止
   restart-service.cmd   重启网关和 sidecar（改了需重启的开关后运行）
@@ -82,7 +83,7 @@ TeleCanvas/
 | 提示缺少 tela.dll / cudart | 确认 `runtime/bin` 完整（zip 没解压全，或被杀软隔离） |
 | 找不到 ffmpeg | 确认 `runtime/bin/ffmpeg.exe` 存在；或启动时加 `--ffmpeg "<路径>"` |
 | 显存不足（OOM） | 降低分辨率/帧数；INT8 换 INT4 预设；关掉其他占显存程序 |
-| 模型下载很慢 | 设置 → 模型下载里换源；或让 Agent 按 `MODELS.md` 用 ModelScope 链接下载 |
+| 模型下载很慢 | 确认 7417 加速引擎已启动（`engine\start-fast-engine.cmd`，或使用 `启动（本机）.cmd`/`start-gateway-local.bat` 自动拉起），模型下载页应显示「加速引擎（ModelScope 多线程）」；仍慢可检查是否缺少 Python 或该文件无 ModelScope 镜像（自动回退 hf-mirror 多连接，16 连接约 4 MB/s），也可让 Agent 按 `MODELS.md` 用 ModelScope 链接下载 |
 | 杀软报毒 | 网关是自签名 Go 程序，常见误报；加白名单即可 |
 
 ## 六、更新

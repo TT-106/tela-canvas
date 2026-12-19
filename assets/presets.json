@@ -1,0 +1,1051 @@
+[
+  {
+    "uuid": "5a74141a-beb9-49a3-a6e0-ad8da4051bfe",
+    "name": "H3 FL2VA · 文生视频",
+    "description": "官方 FL2VA INT8，8 步 euler，文生视频+音频",
+    "kind": "video",
+    "workflow": "t2v",
+    "source": "builtin",
+    "revision": 1,
+    "createdAt": "2026-12-10T00:00:00Z",
+    "updatedAt": "2026-12-10T00:00:00Z",
+    "input": {
+      "mode": "t2v",
+      "images": {
+        "min": 0,
+        "max": 0
+      },
+      "videos": {
+        "min": 0,
+        "max": 0
+      },
+      "audios": {
+        "min": 0,
+        "max": 0
+      },
+      "requiresMedia": false
+    },
+    "base": {
+      "checkpoint": "minimax-h3-fl2va-int4.safetensors",
+      "quant": "dit=w4a8",
+      "textQuant": "int8",
+      "textEncoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "videoVae": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "audioVae": "minimax_h3_audio_vae_fp32.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 8,
+      "cfg": 1,
+      "shift": "6/3"
+    },
+    "defaults": {
+      "seconds": 5,
+      "resolution": "720p",
+      "ratio": "16:9",
+      "count": 1
+    },
+    "performance": {
+      "vramBudget": "auto"
+    },
+    "status": "supported"
+  },
+  {
+    "uuid": "867e3e70-fba0-4342-94bb-03019001f547",
+    "name": "H3 FL2VA · 首尾帧",
+    "description": "1 图可作首帧或尾帧，2 图作首尾帧；具体角色由提示词和用户输入决定",
+    "kind": "video",
+    "workflow": "flf",
+    "source": "builtin",
+    "revision": 1,
+    "createdAt": "2026-12-10T00:00:00Z",
+    "updatedAt": "2026-12-10T00:00:00Z",
+    "input": {
+      "mode": "flf",
+      "images": {
+        "min": 1,
+        "max": 2
+      },
+      "videos": {
+        "min": 0,
+        "max": 0
+      },
+      "audios": {
+        "min": 0,
+        "max": 0
+      },
+      "requiresMedia": true
+    },
+    "base": {
+      "checkpoint": "minimax-h3-fl2va-int4.safetensors",
+      "quant": "dit=w4a8",
+      "textQuant": "int8",
+      "textEncoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "videoVae": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "audioVae": "minimax_h3_audio_vae_fp32.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 8,
+      "cfg": 1,
+      "shift": "6/3"
+    },
+    "defaults": {
+      "seconds": 5,
+      "resolution": "720p",
+      "ratio": "16:9",
+      "count": 1
+    },
+    "performance": {
+      "vramBudget": "auto"
+    },
+    "status": "supported"
+  },
+  {
+    "uuid": "8e701c45-bf6e-4e60-a7e7-1920e23ea286",
+    "name": "H3 Ref2VA · 全能参考",
+    "description": "官方 Ref2VA INT8，8 步 euler，多图/视频/音频参考",
+    "kind": "video",
+    "workflow": "ref2va",
+    "source": "builtin",
+    "revision": 1,
+    "createdAt": "2026-12-10T00:00:00Z",
+    "updatedAt": "2026-12-10T00:00:00Z",
+    "input": {
+      "mode": "ref2va",
+      "images": {
+        "min": 1,
+        "max": 9
+      },
+      "videos": {
+        "min": 0,
+        "max": 3
+      },
+      "audios": {
+        "min": 0,
+        "max": 6
+      },
+      "requiresMedia": true
+    },
+    "base": {
+      "checkpoint": "minimax-h3-ref2va-int4.safetensors",
+      "quant": "dit=w4a8",
+      "textQuant": "int8",
+      "textEncoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "videoVae": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "audioVae": "minimax_h3_audio_vae_fp32.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 8,
+      "cfg": 1,
+      "shift": "12/3"
+    },
+    "defaults": {
+      "seconds": 5,
+      "resolution": "720p",
+      "ratio": "16:9",
+      "count": 1
+    },
+    "performance": {
+      "vramBudget": "auto"
+    },
+    "status": "supported"
+  },
+  {
+    "uuid": "d07c4b3e-75b9-483d-a984-f216f20da575",
+    "name": "H3 Ref2VA · 全能编辑 · INT4",
+    "description": "Ref2VA 全能编辑（社区工作流）：源视频 + 最多 6 张参考图，一次同时换人/换景/换物/改风格；源音轨不进模型，直接复用。",
+    "kind": "video",
+    "workflow": "ref2va",
+    "source": "builtin",
+    "revision": 1,
+    "createdAt": "2026-12-14T00:00:00Z",
+    "updatedAt": "2026-12-14T00:00:00Z",
+    "input": {
+      "mode": "ref2va",
+      "images": {
+        "min": 0,
+        "max": 6
+      },
+      "videos": {
+        "min": 1,
+        "max": 1
+      },
+      "audios": {
+        "min": 0,
+        "max": 3
+      },
+      "requiresMedia": true
+    },
+    "base": {
+      "checkpoint": "minimax-h3-ref2va-int4.safetensors",
+      "quant": "dit=w4a8",
+      "textQuant": "w4a8",
+      "textEncoder": "qwen3vl_32b_minimax_h3_int4.safetensors",
+      "videoVae": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "audioVae": "minimax_h3_audio_vae_fp32.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 8,
+      "cfg": 1,
+      "knots": [
+        1,
+        0.978378,
+        0.943035,
+        0.873846,
+        0.754286,
+        0.571429,
+        0.380952,
+        0.133333,
+        0
+      ]
+    },
+    "defaults": {
+      "seconds": 5,
+      "resolution": "480p",
+      "ratio": "16:9",
+      "count": 1,
+      "followSource": true
+    },
+    "promptGuide": "参考图按连接顺序编号 \u003cPicture 1\u003e…\u003cPicture N\u003e。提示词按六段写：①参考图绑定（每张图负责身份/服装/场景/道具/材质）②保留什么（前景主体、构图、光影、接触阴影）③改变什么（位置与幅度写具体）④落点（主体位置/比例/材质）⑤镜头与运动（如有）⑥声音。换人时首句要同时写两边：先用一句话描述 \u003cVideo 1\u003e 原人物（发型、服装，如“马尾辫、黑色包臀短裙”）让模型知道换掉谁，再详细写 \u003cPicture N\u003e 的外形；漏写源人物会导致换人不彻底（源服装残留）。三条锁句：前景主体锁定、光影融合+接触阴影、纵深视差。只写要改的部分，不推断没写的角色或物体；避开 no/not/without 式否定句。",
+    "promptHint": "换人：首句先简单写 \u003cVideo 1\u003e 原人物（发型/服装），再把 \u003cPicture 1\u003e 外形写详细；不写源人物，模型可能保留源服装。动作、手持物、镜头保持源视频。",
+    "promptDemo": "把 \u003cVideo 1\u003e 里的人（[源人物描述：按源视频简单写出发型、服装，如“马尾辫、黑色包臀短裙”；方括号内的内容请删除]）换成 \u003cPicture 1\u003e 的角色；动作、表情、眼神、眨眼、口型、手持物、机位、构图、场景和光影沿用 \u003cVideo 1\u003e。\nsubject_definitions:\n\u003cPicture 1\u003e: [外形描述，请按自己的参考图详细描述，方括号内的内容请删除]\n\u003cVideo 1\u003e: 原视频人物动作、手持物、镜头运动、构图与场景。\nretention_analysis: \u003cVideo 1\u003e 的镜头/动作/构图/场景/手持物: fully_preserved；\u003cVideo 1\u003e 的面部表情、眼神方向、眨眼节奏、口型与头部微动: fully_preserved；\u003cPicture 1\u003e 的身份、发型、瞳色、服装、配饰、体型: fully_preserved。\ndetailed_description: the character is replaced by \u003cPicture 1\u003e; face, hair, eye color, outfit, accessories, body proportions and fur or feathers follow \u003cPicture 1\u003e exactly, while facial expressions, eye gaze, blink timing, mouth movement, pose, held props, motion path, framing and lighting stay from \u003cVideo 1\u003e。\n光影融合：the new character must be lit by \u003cVideo 1\u003e's light and grounded with a contact shadow; no cut-out look, no hard matte edge, no floating subject。\noverall_soundscape: source audio from \u003cVideo 1\u003e is preserved。\nnon_diegetic_music: N/A",
+    "promptTemplateId": "h3-ref2va-edit",
+    "performance": {
+      "vramBudget": "6gb"
+    },
+    "status": "experimental"
+  },
+  {
+    "uuid": "51461d1a-8d33-4b63-bb2a-a7ab5a46ab9d",
+    "name": "H3 Ref2VA · 全能编辑 · INT8",
+    "description": "Ref2VA 全能编辑（社区工作流）：源视频 + 最多 6 张参考图，一次同时换人/换景/换物/改风格；源音轨不进模型，直接复用。",
+    "kind": "video",
+    "workflow": "ref2va",
+    "source": "builtin",
+    "revision": 1,
+    "createdAt": "2026-12-14T00:00:00Z",
+    "updatedAt": "2026-12-14T00:00:00Z",
+    "input": {
+      "mode": "ref2va",
+      "images": {
+        "min": 0,
+        "max": 6
+      },
+      "videos": {
+        "min": 1,
+        "max": 1
+      },
+      "audios": {
+        "min": 0,
+        "max": 3
+      },
+      "requiresMedia": true
+    },
+    "base": {
+      "checkpoint": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "quant": "dit=int8",
+      "textQuant": "int8",
+      "textEncoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "videoVae": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "audioVae": "minimax_h3_audio_vae_fp32.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 15,
+      "cfg": 1,
+      "knots": [
+        1,
+        0.989189,
+        0.978378,
+        0.962994,
+        0.943035,
+        0.923077,
+        0.873846,
+        0.824615,
+        0.754286,
+        0.662857,
+        0.571429,
+        0.476191,
+        0.380952,
+        0.266666,
+        0.133333,
+        0
+      ]
+    },
+    "defaults": {
+      "seconds": 5,
+      "resolution": "480p",
+      "ratio": "16:9",
+      "count": 1,
+      "followSource": true
+    },
+    "promptGuide": "参考图按连接顺序编号 \u003cPicture 1\u003e…\u003cPicture N\u003e。提示词按六段写：①参考图绑定（每张图负责身份/服装/场景/道具/材质）②保留什么（前景主体、构图、光影、接触阴影）③改变什么（位置与幅度写具体）④落点（主体位置/比例/材质）⑤镜头与运动（如有）⑥声音。换人时首句要同时写两边：先用一句话描述 \u003cVideo 1\u003e 原人物（发型、服装，如“马尾辫、黑色包臀短裙”）让模型知道换掉谁，再详细写 \u003cPicture N\u003e 的外形；漏写源人物会导致换人不彻底（源服装残留）。三条锁句：前景主体锁定、光影融合+接触阴影、纵深视差。只写要改的部分，不推断没写的角色或物体；避开 no/not/without 式否定句。",
+    "promptHint": "换人：首句先简单写 \u003cVideo 1\u003e 原人物（发型/服装），再把 \u003cPicture 1\u003e 外形写详细；不写源人物，模型可能保留源服装。动作、手持物、镜头保持源视频。",
+    "promptDemo": "把 \u003cVideo 1\u003e 里的人（[源人物描述：按源视频简单写出发型、服装，如“马尾辫、黑色包臀短裙”；方括号内的内容请删除]）换成 \u003cPicture 1\u003e 的角色；动作、表情、眼神、眨眼、口型、手持物、机位、构图、场景和光影沿用 \u003cVideo 1\u003e。\nsubject_definitions:\n\u003cPicture 1\u003e: [外形描述，请按自己的参考图详细描述，方括号内的内容请删除]\n\u003cVideo 1\u003e: 原视频人物动作、手持物、镜头运动、构图与场景。\nretention_analysis: \u003cVideo 1\u003e 的镜头/动作/构图/场景/手持物: fully_preserved；\u003cVideo 1\u003e 的面部表情、眼神方向、眨眼节奏、口型与头部微动: fully_preserved；\u003cPicture 1\u003e 的身份、发型、瞳色、服装、配饰、体型: fully_preserved。\ndetailed_description: the character is replaced by \u003cPicture 1\u003e; face, hair, eye color, outfit, accessories, body proportions and fur or feathers follow \u003cPicture 1\u003e exactly, while facial expressions, eye gaze, blink timing, mouth movement, pose, held props, motion path, framing and lighting stay from \u003cVideo 1\u003e。\n光影融合：the new character must be lit by \u003cVideo 1\u003e's light and grounded with a contact shadow; no cut-out look, no hard matte edge, no floating subject。\noverall_soundscape: source audio from \u003cVideo 1\u003e is preserved。\nnon_diegetic_music: N/A",
+    "promptTemplateId": "h3-ref2va-edit",
+    "performance": {
+      "vramBudget": "6gb"
+    },
+    "status": "experimental"
+  },
+  {
+    "uuid": "da8f1f6f-260e-4ef6-9edc-737a74a7485c",
+    "name": "H3-Image · 图片参考 / 改图",
+    "description": "官方 MiniMax-H3-Image INT8，1–9 张参考图；支持多图参考、图片修改/局部重绘，角色和修改范围由提示词决定",
+    "kind": "image",
+    "workflow": "image-edit",
+    "source": "builtin",
+    "revision": 1,
+    "createdAt": "2026-12-10T00:00:00Z",
+    "updatedAt": "2026-12-10T00:00:00Z",
+    "input": {
+      "mode": "image-edit",
+      "images": {
+        "min": 1,
+        "max": 9
+      },
+      "videos": {
+        "min": 0,
+        "max": 0
+      },
+      "audios": {
+        "min": 0,
+        "max": 0
+      },
+      "requiresMedia": true
+    },
+    "base": {
+      "checkpoint": "minimax-h3-image-int4.safetensors",
+      "quant": "dit=w4a8",
+      "textQuant": "int8",
+      "textEncoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "videoVae": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "imageVae": "ostris_h3_image_vae_fp16.safetensors",
+      "audioVae": "minimax_h3_audio_vae_fp32.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 6,
+      "cfg": 1,
+      "shift": "3/3"
+    },
+    "defaults": {
+      "resolution": "1024x1024",
+      "ratio": "1:1",
+      "count": 1
+    },
+    "performance": {
+      "vramBudget": "auto"
+    },
+    "status": "supported"
+  },
+  {
+    "uuid": "93d7e19a-2620-4746-a90f-738554ecab1d",
+    "name": "H3-Image · 文生图",
+    "description": "官方 MiniMax-H3-Image INT8，PDD 6 步，原生高分辨率静帧",
+    "kind": "image",
+    "workflow": "t2i",
+    "source": "builtin",
+    "revision": 1,
+    "createdAt": "2026-12-10T00:00:00Z",
+    "updatedAt": "2026-12-10T00:00:00Z",
+    "input": {
+      "mode": "t2i",
+      "images": {
+        "min": 0,
+        "max": 0
+      },
+      "videos": {
+        "min": 0,
+        "max": 0
+      },
+      "audios": {
+        "min": 0,
+        "max": 0
+      },
+      "requiresMedia": false
+    },
+    "base": {
+      "checkpoint": "minimax-h3-image-int4.safetensors",
+      "quant": "dit=w4a8",
+      "textQuant": "int8",
+      "textEncoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "videoVae": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "imageVae": "ostris_h3_image_vae_fp16.safetensors",
+      "audioVae": "minimax_h3_audio_vae_fp32.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 6,
+      "cfg": 1,
+      "shift": "3/3"
+    },
+    "defaults": {
+      "resolution": "1024x1024",
+      "ratio": "1:1",
+      "count": 1
+    },
+    "performance": {
+      "vramBudget": "auto"
+    },
+    "status": "supported"
+  },
+  {
+    "uuid": "b379bc4d-b5eb-4e61-82b6-0666a4e2a73d",
+    "name": "Ideogram 4.6 · 图片编辑（多图 + snapback）",
+    "description": "Ideogram 4.6 dev INT8 图片编辑：多参考图；宽高比跟随第一张参考图、像素量按所选分辨率；默认 snapback 锁定未改像素（NON-COMMERCIAL 许可）",
+    "kind": "image",
+    "workflow": "image-edit",
+    "source": "builtin",
+    "revision": 1,
+    "createdAt": "2026-12-14T00:00:00Z",
+    "updatedAt": "2026-12-14T00:00:00Z",
+    "input": {
+      "mode": "image-edit",
+      "images": {
+        "min": 1,
+        "max": 6
+      },
+      "videos": {
+        "min": 0,
+        "max": 0
+      },
+      "audios": {
+        "min": 0,
+        "max": 0
+      },
+      "requiresMedia": true
+    },
+    "base": {
+      "checkpoint": "ideogram_4.6_int8_convrot.safetensors",
+      "quant": "dit=int8",
+      "textEncoder": "qwen3vl_8b_int8_convrot.safetensors",
+      "imageVae": "flux2-vae.safetensors"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 12,
+      "cfg": 1
+    },
+    "defaults": {
+      "resolution": "1024x1024",
+      "ratio": "1:1",
+      "count": 1,
+      "followSource": true
+    },
+    "promptGuide": "Ideogram 4.6 改图写法：\n1. 用自然语言整句（中文或英文都行）。参考图按连接顺序称呼“第一张图”“第二张图”，不要写 \u003cPicture N\u003e 标签，不要套 H3 六段式。\n2. 先写要改什么、改成什么（对象 + 位置 + 目标材质/颜色），再逐项写要保持不变的：脸、发型、姿态、手持物、光照、背景。保持项写得越具体，改动越局部；snapback 会把没改的像素原样保留。\n3. 没有负向提示词：只描述最终画面，不要写“不要/没有/without/no”式否定句。\n4. 画面文字用英文双引号括起来，写清位置/字体。\n5. 多参考图：第一张放主体（或角色三视图），第二张放服装/场景；每件衣服逐项点名；三视图要分别说明 front/back 视角。\n6. 本预设默认 snapback 开、输出宽高比跟随第一张参考图，像素量按你选的分辨率（32 对齐）；要整图换背景/重新打光，在预设编辑里把 Snapback 设为“关”。",
+    "promptHint": "写清：改什么 + 什么保持不变（脸/发型/姿态/光照/背景）；参考图按顺序叫“第一张图 / 第二张图”",
+    "promptDemo": "把第一张图里女人的黑色包臀短裙换成第二张图里的黑色蕾丝长裙，逐项保留她的脸、发型、姿态、黑色长靴、手边的咖啡杯和身后整个阳光咖啡馆背景都不变。",
+    "promptTemplateId": "ideogram-edit",
+    "performance": {
+      "vramBudget": "auto"
+    },
+    "snapback": true,
+    "status": "supported"
+  },
+  {
+    "uuid": "d278ca65-c349-4005-b9aa-93eb158dc4ae",
+    "name": "Ideogram 4.6 · 文生图",
+    "description": "Ideogram 4.6 dev INT8，12 步 euler、CFG-free，原生 2K 排版/文字（NON-COMMERCIAL 许可）",
+    "kind": "image",
+    "workflow": "t2i",
+    "source": "builtin",
+    "revision": 1,
+    "createdAt": "2026-12-14T00:00:00Z",
+    "updatedAt": "2026-12-14T00:00:00Z",
+    "input": {
+      "mode": "t2i",
+      "images": {
+        "min": 0,
+        "max": 0
+      },
+      "videos": {
+        "min": 0,
+        "max": 0
+      },
+      "audios": {
+        "min": 0,
+        "max": 0
+      },
+      "requiresMedia": false
+    },
+    "base": {
+      "checkpoint": "ideogram_4.6_int8_convrot.safetensors",
+      "quant": "dit=int8",
+      "textEncoder": "qwen3vl_8b_int8_convrot.safetensors",
+      "imageVae": "flux2-vae.safetensors"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 12,
+      "cfg": 1
+    },
+    "defaults": {
+      "resolution": "1024x1024",
+      "ratio": "1:1",
+      "count": 1
+    },
+    "promptGuide": "Ideogram 4.6 提示词写法：\n1. 直接用自然语言（中文或英文都行），不要套 H3 六段式，也不要写 \u003cPicture N\u003e 标签。\n2. 画面里要出现的文字用英文双引号括起来，并写清位置、字体/字重、材质，例如：顶部大号黑色无衬线标题 \"MILANO DESIGN WEEK\"。\n3. 没有负向提示词：不要写“不要/没有/without/no”这类否定句，只描述最后要出现的内容。\n4. 写清主体、服装、环境、构图、光线、材质/镜头；别堆 cinematic/8k/masterpiece，也别编造用户没提的细节。\n5. 默认 1024×1024、euler 12 步、CFG-free；2K 原生可用（尺寸改 2048x2048，耗时更长）。",
+    "promptHint": "用自然语言（中文/英文都行）直接描述画面；画面里的文字加英文双引号。不用 \u003cPicture N\u003e 这类标签",
+    "promptDemo": "极简瑞士风格展览海报：暖白纹理棉纸背景，顶部大号黑色无衬线标题 \"MILANO DESIGN WEEK\"，下方小字 \"14–20 APRIL · BRERA DISTRICT\"，画面中央一个利落的深红几何拱形，平光工作室照明，清晰的纸张纤维和印刷油墨质感。",
+    "promptTemplateId": "ideogram-t2i",
+    "performance": {
+      "vramBudget": "auto"
+    },
+    "status": "supported"
+  },
+  {
+    "uuid": "a275184c-323b-46de-bd7e-dcd6830b8d94",
+    "name": "Qwen-Image 2.1 · 图片编辑（8步）",
+    "description": "Qwen-Image 2.1 Turbo INT8 参考图编辑（1–8 张），euler + 工作流固定 8 步 sigma、CFG 1；Qwen Research License",
+    "kind": "image",
+    "workflow": "image-edit",
+    "source": "builtin",
+    "revision": 1,
+    "createdAt": "2026-12-16T00:00:00Z",
+    "updatedAt": "2026-12-16T00:00:00Z",
+    "input": {
+      "mode": "image-edit",
+      "images": {
+        "min": 1,
+        "max": 8
+      },
+      "videos": {
+        "min": 0,
+        "max": 0
+      },
+      "audios": {
+        "min": 0,
+        "max": 0
+      },
+      "requiresMedia": true
+    },
+    "base": {
+      "checkpoint": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "quant": "dit=int8",
+      "textQuant": "int8",
+      "textEncoder": "qwen3vl_8b_int8_convrot.safetensors",
+      "imageVae": "texture_fix_vae_for_qwen_image_2.1_bf16.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 8,
+      "cfg": 1,
+      "knots": [
+        1,
+        0.978453,
+        0.95418,
+        0.926626,
+        0.89508,
+        0.845148,
+        0.704534,
+        0.414568,
+        0
+      ]
+    },
+    "defaults": {
+      "resolution": "1024x1024",
+      "ratio": "1:1",
+      "count": 1
+    },
+    "promptGuide": "Qwen-Image 2.1 参考图编辑 / 多图合成写法：\n1. 参考图按连接顺序用 \u003cimage1\u003e、\u003cimage2\u003e… 指代（例如“把 \u003cimage1\u003e 的人物服装换成 \u003cimage2\u003e 的服装”）；编号不能超过实际参考图张数，不要写 \u003cPicture N\u003e。\n2. 先写最终画面要呈现什么，再写哪些外观/背景/构图必须保持；只改用户点名的部分，其余保持不变。\n3. 你看不到参考图，不要编造图里的颜色、材质、构图或背景物体；用户没写的角色/道具不要新增。\n4. 多图合成/换装/换脸时写清每张图负责的部分和最终落点；画面文字用双引号并写位置/字体。\n5. 只描述最终画面，不要写“请生成/确保”这类作业指令；避开 no/not/without 式否定句。\n6. 默认 1024×1024、euler、CFG 1；8 步是工作流主路径；9 步细节强化在 0.414568 后插入 0.15 再多走一步，耗时略高。",
+    "promptHint": "用 \u003cimage1\u003e、\u003cimage2\u003e… 按连接顺序指代参考图；写清改什么、保留什么。",
+    "promptDemo": "以 \u003cimage1\u003e 作为底图，保留原图的光影、环境、背景和人物姿态；把 \u003cimage1\u003e 中人物的脸替换为 \u003cimage2\u003e 的脸，沿用 \u003cimage2\u003e 的发型、瞳色和鼻部结构，并继承 \u003cimage1\u003e 的视线方向与微表情。",
+    "promptTemplateId": "qwen-image-edit",
+    "performance": {
+      "vramBudget": "auto"
+    },
+    "status": "supported"
+  },
+  {
+    "uuid": "939561f6-e8ab-4c9d-9469-7b7990472535",
+    "name": "Qwen-Image 2.1 · 图片编辑（9步·细节强化）",
+    "description": "Qwen-Image 2.1 Turbo INT8 参考图编辑（1–8 张），euler + 工作流 9 步细节强化 sigma、CFG 1；Qwen Research License",
+    "kind": "image",
+    "workflow": "image-edit",
+    "source": "builtin",
+    "revision": 1,
+    "createdAt": "2026-12-16T00:00:00Z",
+    "updatedAt": "2026-12-16T00:00:00Z",
+    "input": {
+      "mode": "image-edit",
+      "images": {
+        "min": 1,
+        "max": 8
+      },
+      "videos": {
+        "min": 0,
+        "max": 0
+      },
+      "audios": {
+        "min": 0,
+        "max": 0
+      },
+      "requiresMedia": true
+    },
+    "base": {
+      "checkpoint": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "quant": "dit=int8",
+      "textQuant": "int8",
+      "textEncoder": "qwen3vl_8b_int8_convrot.safetensors",
+      "imageVae": "texture_fix_vae_for_qwen_image_2.1_bf16.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 9,
+      "cfg": 1,
+      "knots": [
+        1,
+        0.978453,
+        0.95418,
+        0.926626,
+        0.89508,
+        0.845148,
+        0.704534,
+        0.414568,
+        0.15,
+        0
+      ]
+    },
+    "defaults": {
+      "resolution": "1024x1024",
+      "ratio": "1:1",
+      "count": 1
+    },
+    "promptGuide": "Qwen-Image 2.1 参考图编辑 / 多图合成写法：\n1. 参考图按连接顺序用 \u003cimage1\u003e、\u003cimage2\u003e… 指代（例如“把 \u003cimage1\u003e 的人物服装换成 \u003cimage2\u003e 的服装”）；编号不能超过实际参考图张数，不要写 \u003cPicture N\u003e。\n2. 先写最终画面要呈现什么，再写哪些外观/背景/构图必须保持；只改用户点名的部分，其余保持不变。\n3. 你看不到参考图，不要编造图里的颜色、材质、构图或背景物体；用户没写的角色/道具不要新增。\n4. 多图合成/换装/换脸时写清每张图负责的部分和最终落点；画面文字用双引号并写位置/字体。\n5. 只描述最终画面，不要写“请生成/确保”这类作业指令；避开 no/not/without 式否定句。\n6. 默认 1024×1024、euler、CFG 1；8 步是工作流主路径；9 步细节强化在 0.414568 后插入 0.15 再多走一步，耗时略高。",
+    "promptHint": "用 \u003cimage1\u003e、\u003cimage2\u003e… 按连接顺序指代参考图；写清改什么、保留什么。",
+    "promptDemo": "以 \u003cimage1\u003e 作为底图，保留原图的光影、环境、背景和人物姿态；把 \u003cimage1\u003e 中人物的脸替换为 \u003cimage2\u003e 的脸，沿用 \u003cimage2\u003e 的发型、瞳色和鼻部结构，并继承 \u003cimage1\u003e 的视线方向与微表情。",
+    "promptTemplateId": "qwen-image-edit",
+    "performance": {
+      "vramBudget": "auto"
+    },
+    "status": "supported"
+  },
+  {
+    "uuid": "06ec1e22-7c6e-4643-9c8f-fb1fad7c8668",
+    "name": "Qwen-Image 2.1 · 文生图（8步）",
+    "description": "Qwen-Image 2.1 Turbo INT8，1024×1024，euler + 工作流固定 8 步 sigma、CFG 1；Qwen Research License（商用需另行授权）",
+    "kind": "image",
+    "workflow": "t2i",
+    "source": "builtin",
+    "revision": 1,
+    "createdAt": "2026-12-16T00:00:00Z",
+    "updatedAt": "2026-12-16T00:00:00Z",
+    "input": {
+      "mode": "t2i",
+      "images": {
+        "min": 0,
+        "max": 0
+      },
+      "videos": {
+        "min": 0,
+        "max": 0
+      },
+      "audios": {
+        "min": 0,
+        "max": 0
+      },
+      "requiresMedia": false
+    },
+    "base": {
+      "checkpoint": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "quant": "dit=int8",
+      "textQuant": "int8",
+      "textEncoder": "qwen3vl_8b_int8_convrot.safetensors",
+      "imageVae": "texture_fix_vae_for_qwen_image_2.1_bf16.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 8,
+      "cfg": 1,
+      "knots": [
+        1,
+        0.978453,
+        0.95418,
+        0.926626,
+        0.89508,
+        0.845148,
+        0.704534,
+        0.414568,
+        0
+      ]
+    },
+    "defaults": {
+      "resolution": "1024x1024",
+      "ratio": "1:1",
+      "count": 1
+    },
+    "promptGuide": "Qwen-Image 2.1 文生图写法：\n1. 直接用自然语言（中文/英文都行）写最终画面：主体、数量、外观、服装、环境、构图、镜头、光线与色调；不要套 H3 六段式。\n2. 画面里要出现的文字用双引号括起来，写清位置、字体/字重、材质；文字保留原语言。\n3. 只描述最终画面，不要写“请生成/确保”这类作业指令；避开 no/not/without 式否定句，改成正向描述。\n4. 写明的部分严格保留，没写的细节可合理补全，但不要新增用户没提到的角色、道具或品牌。\n5. 默认 1024×1024、euler、CFG 1；8 步是工作流主路径；9 步细节强化在 0.414568 后插入 0.15 再多走一步，耗时略高。",
+    "promptHint": "用自然语言写清主体、环境、光线和画面文字；文生图不要写 \u003cimageN\u003e 标签。",
+    "promptDemo": "极简产品摄影：一只哑光陶瓷白杯放在浅灰石台上，杯身印着小号深灰无衬线文字 \"TELA\"，侧面柔和窗光，背景干净有轻微投影，50mm 镜头，正方形构图。",
+    "promptTemplateId": "qwen-image-t2i",
+    "performance": {
+      "vramBudget": "auto"
+    },
+    "status": "supported"
+  },
+  {
+    "uuid": "8b6b3dbe-48fc-4a64-ba17-f3fa17fcb4e3",
+    "name": "Qwen-Image 2.1 · 文生图（9步·细节强化）",
+    "description": "Qwen-Image 2.1 Turbo INT8，1024×1024，euler + 工作流 9 步细节强化 sigma（0.15 追加一步）、CFG 1；Qwen Research License",
+    "kind": "image",
+    "workflow": "t2i",
+    "source": "builtin",
+    "revision": 1,
+    "createdAt": "2026-12-16T00:00:00Z",
+    "updatedAt": "2026-12-16T00:00:00Z",
+    "input": {
+      "mode": "t2i",
+      "images": {
+        "min": 0,
+        "max": 0
+      },
+      "videos": {
+        "min": 0,
+        "max": 0
+      },
+      "audios": {
+        "min": 0,
+        "max": 0
+      },
+      "requiresMedia": false
+    },
+    "base": {
+      "checkpoint": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "quant": "dit=int8",
+      "textQuant": "int8",
+      "textEncoder": "qwen3vl_8b_int8_convrot.safetensors",
+      "imageVae": "texture_fix_vae_for_qwen_image_2.1_bf16.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 9,
+      "cfg": 1,
+      "knots": [
+        1,
+        0.978453,
+        0.95418,
+        0.926626,
+        0.89508,
+        0.845148,
+        0.704534,
+        0.414568,
+        0.15,
+        0
+      ]
+    },
+    "defaults": {
+      "resolution": "1024x1024",
+      "ratio": "1:1",
+      "count": 1
+    },
+    "promptGuide": "Qwen-Image 2.1 文生图写法：\n1. 直接用自然语言（中文/英文都行）写最终画面：主体、数量、外观、服装、环境、构图、镜头、光线与色调；不要套 H3 六段式。\n2. 画面里要出现的文字用双引号括起来，写清位置、字体/字重、材质；文字保留原语言。\n3. 只描述最终画面，不要写“请生成/确保”这类作业指令；避开 no/not/without 式否定句，改成正向描述。\n4. 写明的部分严格保留，没写的细节可合理补全，但不要新增用户没提到的角色、道具或品牌。\n5. 默认 1024×1024、euler、CFG 1；8 步是工作流主路径；9 步细节强化在 0.414568 后插入 0.15 再多走一步，耗时略高。",
+    "promptHint": "用自然语言写清主体、环境、光线和画面文字；文生图不要写 \u003cimageN\u003e 标签。",
+    "promptDemo": "极简产品摄影：一只哑光陶瓷白杯放在浅灰石台上，杯身印着小号深灰无衬线文字 \"TELA\"，侧面柔和窗光，背景干净有轻微投影，50mm 镜头，正方形构图。",
+    "promptTemplateId": "qwen-image-t2i",
+    "performance": {
+      "vramBudget": "auto"
+    },
+    "status": "supported"
+  },
+  {
+    "uuid": "57ca6c5f-ab3d-4871-abbc-9ed3fd43abcf",
+    "name": "Viggle Remake · 视频编辑",
+    "description": "1 个源视频 + 可选参考图，按文字指令改视频：换背景、去字幕/水印、去掉物体、改风格。删除类只有 edit 能做，swap 做不到。",
+    "kind": "video",
+    "workflow": "viggle-edit",
+    "source": "builtin",
+    "revision": 1,
+    "createdAt": "2026-12-10T00:00:00Z",
+    "updatedAt": "2026-12-10T00:00:00Z",
+    "input": {
+      "mode": "viggle-edit",
+      "images": {
+        "min": 0,
+        "max": 2
+      },
+      "videos": {
+        "min": 1,
+        "max": 1
+      },
+      "audios": {
+        "min": 0,
+        "max": 0
+      },
+      "requiresMedia": true
+    },
+    "base": {
+      "checkpoint": "viggle-remake-edit-int4.safetensors",
+      "quant": "dit=w4a8",
+      "textQuant": "int8",
+      "textEncoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "videoVae": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "audioVae": "minimax_h3_audio_vae_fp32.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 6,
+      "cfg": 1,
+      "shift": "6/3",
+      "knots": [
+        1,
+        0.983607,
+        0.96,
+        0.923077,
+        0.857143,
+        0.705882,
+        0
+      ]
+    },
+    "defaults": {
+      "seconds": 2,
+      "resolution": "512x512",
+      "ratio": "1:1",
+      "count": 1
+    },
+    "promptGuide": "提示：参考视频必须用 @ 从「参考内容」里选出来（比如 @视频1），手打文字优化器看不到资源。\n\n这个预设负责「改 / 删 / 换环境」。换环境要用**文字把目标画面写出来**，别只写「换成图1」：\n· 换背景：@视频1 把背景换成浅灰墙面、浅木色地板、右侧有落地窗和纱帘的客厅，猫保持不变。\n· 去字幕/水印：@视频1 去掉画面底部的字幕和水印，其它保持不变。\n· 去物体：@视频1 去掉台子上的矿泉水瓶，镜头和动作不变。\n· 改状态：@视频1 把白天改成黄昏，人物和运镜保持原样。\n\n参考图是可选的：不连也能跑（网关会用源视频首帧兜底）。只有要把某张图里的具体东西/风格搬进来时才连，并在文字里说清它负责什么。\n只想换角色/物品（有明确参考图）用「Viggle Remake · 角色物品替换」更稳。",
+    "promptHint": "用 @ 引用源视频，说清要改/删什么、哪些保持不变",
+    "performance": {
+      "vramBudget": "auto"
+    },
+    "status": "supported"
+  },
+  {
+    "uuid": "4bdc3f47-c282-4f9b-a9b5-67336c4fb351",
+    "name": "Viggle Remake · 角色物品替换",
+    "description": "1 段源视频 + 1–3 张主体参考图（角色/动物/物品）；把视频里的主体换成参考图里的。换背景/环境请用「视频编辑」那条线。",
+    "kind": "video",
+    "workflow": "viggle",
+    "source": "builtin",
+    "revision": 1,
+    "createdAt": "2026-12-10T00:00:00Z",
+    "updatedAt": "2026-12-10T00:00:00Z",
+    "input": {
+      "mode": "viggle",
+      "images": {
+        "min": 1,
+        "max": 3
+      },
+      "videos": {
+        "min": 1,
+        "max": 1
+      },
+      "audios": {
+        "min": 0,
+        "max": 0
+      },
+      "requiresMedia": true
+    },
+    "base": {
+      "checkpoint": "viggle-remake-swap-int4.safetensors",
+      "quant": "dit=w4a8",
+      "textQuant": "int8",
+      "textEncoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "videoVae": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "audioVae": "minimax_h3_audio_vae_fp32.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 6,
+      "cfg": 1,
+      "shift": "6/3",
+      "knots": [
+        1,
+        0.990476,
+        0.965243,
+        0.923077,
+        0.8,
+        0.631579,
+        0
+      ]
+    },
+    "defaults": {
+      "seconds": 2,
+      "resolution": "512x512",
+      "ratio": "1:1",
+      "count": 1
+    },
+    "promptGuide": "提示：参考视频/图片必须用 @ 从下面「参考内容」里选出来（比如 @视频1、@图1），不要手打文字，否则优化器看不到这些资源。\n\n这条预设只换**画面里的主体**：角色、动物、物品。要换背景、去物体、改风格，用「Viggle Remake · 视频编辑」。\n\n@视频1 里，【外观A】是角色1，【外观B】是角色2。\n@图1：【外形描述】，用来替换角色1。\n@图2：【外形描述】，用来替换角色2。\n其它：镜头、时长、动作、声音跟随原视频；只换上面点名的主体。",
+    "promptHint": "用 @ 引用视频/图片，再点名谁换成谁（手打文字优化器看不到资源）",
+    "performance": {
+      "vramBudget": "auto"
+    },
+    "status": "supported"
+  },
+  {
+    "uuid": "553b703d-2028-409a-9b71-e22e5cae7c74",
+    "name": "官方 · FastH3 8 步（快）",
+    "description": "随包预设：8 步 FastH3，速度优先。",
+    "kind": "video",
+    "workflow": "t2v",
+    "source": "builtin",
+    "revision": 2,
+    "createdAt": "2026-12-10T14:23:53.7608851Z",
+    "updatedAt": "2026-12-13T08:15:26Z",
+    "input": {
+      "mode": "t2v",
+      "images": {
+        "min": 0,
+        "max": 0
+      },
+      "videos": {
+        "min": 0,
+        "max": 0
+      },
+      "audios": {
+        "min": 0,
+        "max": 0
+      },
+      "requiresMedia": false
+    },
+    "base": {
+      "checkpoint": "fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors",
+      "quant": "dit=int8",
+      "textEncoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "videoVae": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "audioVae": "minimax_h3_audio_vae_fp32.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 8,
+      "cfg": 1,
+      "shift": "6/3"
+    },
+    "defaults": {
+      "seconds": 2,
+      "resolution": "256x256",
+      "ratio": "1:1",
+      "count": 1
+    },
+    "performance": {
+      "vramBudget": "6gb"
+    },
+    "status": "supported"
+  },
+  {
+    "uuid": "d0c47667-7f29-489b-9663-fc3202101a11",
+    "name": "官方 · H3-Image INT8 改图",
+    "description": "随包预设：H3-Image INT8，图片参考改图。",
+    "kind": "image",
+    "workflow": "image-edit",
+    "source": "builtin",
+    "revision": 9,
+    "createdAt": "2026-12-12T07:22:23.7811152Z",
+    "updatedAt": "2026-12-13T08:15:26Z",
+    "input": {
+      "mode": "image-edit",
+      "images": {
+        "min": 1,
+        "max": 9
+      },
+      "videos": {
+        "min": 0,
+        "max": 0
+      },
+      "audios": {
+        "min": 0,
+        "max": 0
+      },
+      "requiresMedia": true
+    },
+    "base": {
+      "checkpoint": "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "quant": "dit=int8",
+      "textQuant": "int8",
+      "textEncoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "imageVae": "ostris_h3_image_vae_fp16.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "sampler": {
+      "name": "euler",
+      "steps": 8,
+      "cfg": 1,
+      "shift": "3/3"
+    },
+    "defaults": {
+      "resolution": "1024x1024",
+      "ratio": "1:1",
+      "count": 1
+    },
+    "performance": {
+      "vramBudget": "auto"
+    },
+    "status": "experimental"
+  },
+  {
+    "uuid": "783a0532-e087-4b00-b84c-26af625d79ec",
+    "name": "官方 · 全能参考 INT8（Pika 优化）",
+    "description": "随包预设：Ref2VA INT8 + Pika fold，6 步 lcm。",
+    "kind": "video",
+    "workflow": "ref2va",
+    "source": "builtin",
+    "revision": 22,
+    "createdAt": "2026-12-11T05:11:57.1300636Z",
+    "updatedAt": "2026-12-13T08:15:26Z",
+    "input": {
+      "mode": "ref2va",
+      "images": {
+        "min": 1,
+        "max": 9
+      },
+      "videos": {
+        "min": 0,
+        "max": 3
+      },
+      "audios": {
+        "min": 0,
+        "max": 3
+      },
+      "requiresMedia": true
+    },
+    "base": {
+      "checkpoint": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "quant": "dit=int8",
+      "textQuant": "int8",
+      "textEncoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "videoVae": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "audioVae": "minimax_h3_audio_vae_fp32.safetensors",
+      "tokenizer": "qwen2-tokenizer"
+    },
+    "adapters": [
+      {
+        "file": "pika_h3_flex_ref2va_v1_bf16.safetensors",
+        "mode": "fold",
+        "strength": 1
+      }
+    ],
+    "sampler": {
+      "name": "lcm",
+      "steps": 6,
+      "cfg": 1,
+      "shift": "6/3"
+    },
+    "defaults": {
+      "seconds": 5,
+      "resolution": "720p",
+      "ratio": "16:9",
+      "count": 1
+    },
+    "performance": {
+      "vramBudget": "auto"
+    },
+    "status": "experimental"
+  }
+]

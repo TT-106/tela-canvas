@@ -1,0 +1,9 @@
+{
+  "host": "127.0.0.1",
+  "port": 7417,
+  "connections": 8,
+  "segmentMb": 8,
+  "hfConnections": 16,
+  "reserveBytes": 1073741824,
+  "reuseRoots": []
+}

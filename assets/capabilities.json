@@ -1,0 +1,1292 @@
+{
+  "telaVersion": "0.5.23",
+  "updatedAt": "2026-12-17",
+  "families": [
+    "h3",
+    "ideogram",
+    "qwen-image"
+  ],
+  "baseModels": [
+    {
+      "id": "h3-fl2va-int4",
+      "name": "MiniMax-H3 FL2VA INT4",
+      "family": "h3",
+      "file": "minimax-h3-fl2va-int4.safetensors",
+      "formats": [
+        "w4a8"
+      ],
+      "sizeBytes": 11780000000,
+      "capabilities": [
+        "t2v",
+        "i2v",
+        "first-last",
+        "audio"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方 INT4/W4A8；默认主模，6GB VRAM 预算更友好"
+    },
+    {
+      "id": "h3-ref2va-int4",
+      "name": "MiniMax-H3 Ref2VA INT4",
+      "family": "h3",
+      "file": "minimax-h3-ref2va-int4.safetensors",
+      "formats": [
+        "w4a8"
+      ],
+      "sizeBytes": 11770000000,
+      "capabilities": [
+        "ref2va",
+        "i2v",
+        "multi-reference",
+        "audio"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方 INT4/W4A8；多参考默认主模"
+    },
+    {
+      "id": "h3-image-int4",
+      "name": "MiniMax-H3-Image INT4",
+      "family": "h3",
+      "file": "minimax-h3-image-int4.safetensors",
+      "formats": [
+        "w4a8"
+      ],
+      "sizeBytes": 11790000000,
+      "capabilities": [
+        "t2i",
+        "image-reference"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方 INT4/W4A8；需要 Image VAE"
+    },
+    {
+      "id": "h3-10eros-turbo-ref2va-int8",
+      "name": "10Eros Max H3 TURBO Ref2VA INT8",
+      "family": "h3",
+      "file": "10Eros_Max_h3_TURBO_ref2va_beta2_int8_convrot_skip_edges.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 22519800000,
+      "capabilities": [
+        "ref2va",
+        "t2v",
+        "audio"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "社区 TURBO Ref2VA；HF 未找到同文件来源，需手动放置到 models/diffusion_models"
+    },
+    {
+      "id": "viggle-remake-swap-int4",
+      "name": "Viggle Remake Swap INT4",
+      "family": "h3",
+      "file": "viggle-remake-swap-int4.safetensors",
+      "formats": [
+        "w4a8"
+      ],
+      "sizeBytes": 11780000000,
+      "capabilities": [
+        "remake",
+        "video-edit"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方 INT4/W4A8；需要 guide 视频 + 角色图"
+    },
+    {
+      "id": "viggle-remake-edit-int4",
+      "name": "Viggle Remake Edit INT4",
+      "family": "h3",
+      "file": "viggle-remake-edit-int4.safetensors",
+      "formats": [
+        "w4a8"
+      ],
+      "sizeBytes": 11780000000,
+      "capabilities": [
+        "video-edit",
+        "remake"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方 INT4/W4A8；视频编辑路线，参考图可选"
+    },
+    {
+      "id": "h3-fl2va-int8",
+      "name": "MiniMax-H3 FL2VA INT8",
+      "family": "h3",
+      "file": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 20970379616,
+      "capabilities": [
+        "t2v",
+        "i2v",
+        "first-last",
+        "audio"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方 pruned INT8；T2V / 首帧 / 首尾帧 / 语音"
+    },
+    {
+      "id": "h3-ref2va-int8",
+      "name": "MiniMax-H3 Ref2VA",
+      "family": "h3",
+      "file": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 20970379616,
+      "capabilities": [
+        "ref2va",
+        "i2v",
+        "multi-reference",
+        "audio"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方 pruned INT8；多图/视频/音频参考、换人"
+    },
+    {
+      "id": "h3-fl2va-unpruned-int8",
+      "name": "MiniMax-H3 FL2VA 未剪枝 INT8",
+      "family": "h3",
+      "file": "minimax_h3_fl2va_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 34038892334,
+      "capabilities": [
+        "t2v",
+        "i2v",
+        "first-last",
+        "audio"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方未剪枝 INT8（34GB）；tela 0.5.21 起直接加载（载入时投影 AdaLN）；ControlNet 与 AdaLN 类 LoRA 仍需 pruned 或 tela quantize"
+    },
+    {
+      "id": "h3-fl2va-unpruned-bf16",
+      "name": "MiniMax-H3 FL2VA 未剪枝 BF16",
+      "family": "h3",
+      "file": "minimax_h3_fl2va_bf16.safetensors",
+      "formats": [
+        "bf16"
+      ],
+      "sizeBytes": 66280487368,
+      "capabilities": [
+        "t2v",
+        "i2v",
+        "first-last",
+        "audio"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方未剪枝 BF16（66.3GB）；--quant dit=bf16；tela 0.5.21 起直接加载"
+    },
+    {
+      "id": "h3-ref2va-unpruned-int8",
+      "name": "MiniMax-H3 Ref2VA 未剪枝 INT8",
+      "family": "h3",
+      "file": "minimax_h3_ref2va_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 34038894550,
+      "capabilities": [
+        "ref2va",
+        "i2v",
+        "multi-reference",
+        "audio"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方未剪枝 INT8（34GB）；tela 0.5.21 起直接加载；ControlNet 与 AdaLN 类 LoRA 仍需 pruned 或 tela quantize"
+    },
+    {
+      "id": "h3-ref2va-unpruned-bf16",
+      "name": "MiniMax-H3 Ref2VA 未剪枝 BF16",
+      "family": "h3",
+      "file": "minimax_h3_ref2va_bf16.safetensors",
+      "formats": [
+        "bf16"
+      ],
+      "sizeBytes": 66280487368,
+      "capabilities": [
+        "ref2va",
+        "i2v",
+        "multi-reference",
+        "audio"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方未剪枝 BF16（66.3GB）；--quant dit=bf16；tela 0.5.21 起直接加载"
+    },
+    {
+      "id": "h3-image-int8",
+      "name": "MiniMax-H3-Image",
+      "family": "h3",
+      "file": "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 20979314802,
+      "capabilities": [
+        "t2i",
+        "image-reference"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方 pruned INT8；原生 8–16MP 静帧，需要 Image VAE"
+    },
+    {
+      "id": "fasth3-v2-8step-int8",
+      "name": "FastH3 V2 8-step",
+      "family": "h3",
+      "file": "fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 20600000000,
+      "capabilities": [
+        "t2v",
+        "t2va",
+        "t2i",
+        "audio"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "FastVideo DMD2 8 步蒸馏；T2VA 训练操作点"
+    },
+    {
+      "id": "fasth3-omni-int8",
+      "name": "FastH3 OmniRef 8-step",
+      "family": "h3",
+      "file": "fasth3_omniref_8step_pruned_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 21000000000,
+      "capabilities": [
+        "t2v",
+        "ref2va",
+        "multi-reference",
+        "audio"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "tela 官方支持；本次未在 AutoDL 实测，预设默认不选"
+    },
+    {
+      "id": "dasiwa-ref2va-hybrid-int8",
+      "name": "Dasiwa REF2VA Hybrid",
+      "family": "h3",
+      "file": "DasiwaMinimaxH3_dasiwaREF2VAHybridV1_0.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 20970385428,
+      "capabilities": [
+        "t2v",
+        "ref2va",
+        "first-last",
+        "audio"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "社区 hybrid；AutoDL 实测文本/参考图/首尾帧可跑"
+    },
+    {
+      "id": "viggle-remake-swap-int8",
+      "name": "Viggle Remake Swap",
+      "family": "h3",
+      "file": "viggle_remake_swap_pruned_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 21033720080,
+      "capabilities": [
+        "remake",
+        "video-edit"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "需要 guide 视频 + 角色图；tela preset viggle-remake"
+    },
+    {
+      "id": "viggle-remake-edit-int8",
+      "name": "Viggle Remake Edit INT8",
+      "family": "h3",
+      "file": "viggle_remake_edit_pruned_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 21033720080,
+      "capabilities": [
+        "video-edit",
+        "remake"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方 pruned INT8；视频编辑路线（参考图可选）；tela preset viggle-remake + keys edit knots"
+    },
+    {
+      "id": "ideogram-4.6-int8",
+      "name": "Ideogram 4.6 dev INT8",
+      "family": "ideogram",
+      "file": "ideogram_4.6_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 9583465712,
+      "capabilities": [
+        "t2i",
+        "image-reference"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方 gated 权重（NON-COMMERCIAL 许可）；12 步 euler、CFG-free；需 Qwen3-VL-8B + Flux.2 VAE"
+    },
+    {
+      "id": "qwen-image-2.1-turbo-int8",
+      "name": "Qwen-Image 2.1 Turbo INT8",
+      "family": "qwen-image",
+      "file": "qwen_image_2.1_turbo_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 7256787829,
+      "capabilities": [
+        "t2i",
+        "image-reference"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "Qwen Research License（商用需另行授权）；主工作流固定 8/9 步 sigma、CFG 1；需 Qwen3-VL 8B INT8 + VAE"
+    }
+  ],
+  "textEncoders": [
+    {
+      "id": "qwen3vl-32b-heretic-int8",
+      "name": "Qwen3-VL 32B Ultra Heretic INT8",
+      "family": "qwen3vl",
+      "file": "qwen3vl_32b_minimax_h3_ultra_uncensored_heretic_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 26363476151,
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "社区无审查版 TE；可从下载页获取（OTMFLY）"
+    },
+    {
+      "id": "qwen3vl-32b-int8",
+      "name": "Qwen3-VL 32B INT8",
+      "family": "qwen3vl",
+      "file": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 27141342152,
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方默认 H3 文本编码器"
+    },
+    {
+      "id": "qwen3vl-32b-int4",
+      "name": "Qwen3-VL 32B INT4",
+      "family": "qwen3vl",
+      "file": "qwen3vl_32b_minimax_h3_int4.safetensors",
+      "formats": [
+        "w4a8"
+      ],
+      "sizeBytes": 14730000000,
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "4-bit 文本编码器，降低 host RAM"
+    },
+    {
+      "id": "qwen3vl-32b-nvfp4",
+      "name": "Qwen3-VL 32B NVFP4-AWQ",
+      "family": "qwen3vl",
+      "file": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "formats": [
+        "nvfp4"
+      ],
+      "sizeBytes": 15687142551,
+      "architectures": [
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "Blackwell 自动选择"
+    },
+    {
+      "id": "qwen3vl-8b-int8",
+      "name": "Qwen3-VL 8B INT8（Qwen-Image 2.1 / Ideogram 4.6）",
+      "family": "qwen3vl",
+      "file": "qwen3vl_8b_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 9350798360,
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "Qwen-Image 2.1 与 Ideogram 4.6 共用文本编码器（INT8）"
+    },
+    {
+      "id": "qwen3vl-8b-fp8",
+      "name": "Qwen3-VL 8B FP8 (Ideogram 4.6 Comfy)",
+      "family": "ideogram",
+      "file": "qwen3vl_8b_fp8_scaled.safetensors",
+      "formats": [
+        "fp8"
+      ],
+      "sizeBytes": 10588637512,
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "unsupported",
+      "notes": "tela 不接受：F8_E4M3 权重，tela 期望 I8（2026-12-15 实测）；改用 qwen3vl_8b_int8_convrot.safetensors"
+    }
+  ],
+  "vaes": [
+    {
+      "id": "h3-video-vae-int8",
+      "name": "H3 Video VAE INT8",
+      "kind": "video",
+      "file": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "2.4B ViT3D，含完整 encoder"
+    },
+    {
+      "id": "h3-video-vae-fp16",
+      "name": "H3 Video VAE FP16",
+      "kind": "video",
+      "file": "minimax_h3_video_vae_fp16.safetensors",
+      "formats": [
+        "fp16"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "可选 FP16 编码器覆盖"
+    },
+    {
+      "id": "h3-audio-vae-fp32",
+      "name": "H3 Audio VAE FP32",
+      "kind": "audio",
+      "file": "minimax_h3_audio_vae_fp32.safetensors",
+      "formats": [
+        "fp32"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "BigVGAN，32kHz 立体声"
+    },
+    {
+      "id": "h3-image-vae-ostris",
+      "name": "Ostris H3 Image VAE",
+      "kind": "image",
+      "file": "ostris_h3_image_vae_fp16.safetensors",
+      "formats": [
+        "fp16"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "2D 静帧默认 Image VAE"
+    },
+    {
+      "id": "h3-image-vae-official",
+      "name": "H3 Image VAE FP16",
+      "kind": "image",
+      "file": "minimax_h3_image_vae_fp16.safetensors",
+      "formats": [
+        "fp16"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "官方 fallback"
+    },
+    {
+      "id": "flux2-vae",
+      "name": "Flux.2 VAE (Ideogram 4.6)",
+      "kind": "image",
+      "file": "flux2-vae.safetensors",
+      "formats": [
+        "fp16"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "Ideogram 4.6 用 32 通道 Flux.2 VAE"
+    },
+    {
+      "id": "qwen-image-vae-texture-fix",
+      "name": "Qwen-Image 2.1 Texture-Fix VAE BF16",
+      "kind": "image",
+      "file": "texture_fix_vae_for_qwen_image_2.1_bf16.safetensors",
+      "formats": [
+        "bf16"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "工作流同款社区 VAE（改善纹理）；与官方 VAE 可互换"
+    },
+    {
+      "id": "qwen-image-vae-official",
+      "name": "Qwen-Image 2.1 VAE BF16",
+      "kind": "image",
+      "file": "qwen_image_2.1_vae_bf16.safetensors",
+      "formats": [
+        "bf16"
+      ],
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "Qwen-Image 2.1 官方 VAE（Comfy-Org）"
+    }
+  ],
+  "upscalers": [
+    {
+      "id": "relayvsr-x2-int8",
+      "name": "RelayVSR X2 INT8",
+      "family": "relayvsr",
+      "file": "relayvsr_x2_lightx2v_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 5163295248,
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "×2 主模型；图片与视频通用（4060 8G 实测 3.95s / 峰值 4.6GB）"
+    },
+    {
+      "id": "relayvsr-x4-int8",
+      "name": "RelayVSR X4 INT8",
+      "family": "relayvsr",
+      "file": "relayvsr_x4_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 5164179952,
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "×4 主模型（0.5.20 新增）；实测 512²→2048² 4.57s / 峰值 4.8GB"
+    },
+    {
+      "id": "relayvsr-flash-vae-x2",
+      "name": "RelayVSR Flash VAE X2 (FP32)",
+      "family": "relayvsr",
+      "file": "relayvsr_flash_vae_x2_fp32.safetensors",
+      "formats": [
+        "fp32"
+      ],
+      "sizeBytes": 127759464,
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "×2 必需的解码器；缺它 CLI 直接报 Flash VAE not found"
+    },
+    {
+      "id": "relayvsr-flash-vae-x4",
+      "name": "RelayVSR Flash VAE X4 (FP32)",
+      "family": "relayvsr",
+      "file": "relayvsr_flash_vae_x4_fp32.safetensors",
+      "formats": [
+        "fp32"
+      ],
+      "sizeBytes": 127759784,
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "×4 必需的解码器"
+    },
+    {
+      "id": "seedvr2-3b-int8",
+      "name": "SeedVR2 3B INT8",
+      "family": "seedvr2",
+      "file": "seedvr2_3b_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 3458259704,
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "平滑取向；图 512²→1024² 实测 11.1s / 峰值 3.6GB"
+    },
+    {
+      "id": "seedvr2-7b-sharp-int8",
+      "name": "SeedVR2 7B Sharp INT8",
+      "family": "seedvr2",
+      "file": "seedvr2_7b_sharp_int8_convrot.safetensors",
+      "formats": [
+        "int8"
+      ],
+      "sizeBytes": 8334897976,
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "细节取向；4060 8G 实测 15.5s（编码 2.5 + DiT 5.2 + VAE 3.7）"
+    },
+    {
+      "id": "seedvr2-ema-vae-fp16",
+      "name": "SeedVR2 EMA VAE (FP16)",
+      "family": "seedvr2",
+      "file": "seedvr2_ema_vae_fp16.safetensors",
+      "formats": [
+        "fp16"
+      ],
+      "sizeBytes": 501324814,
+      "architectures": [
+        "sm_75",
+        "sm_86",
+        "sm_89",
+        "sm_120",
+        "sm_121"
+      ],
+      "status": "supported",
+      "notes": "SeedVR2 3B/7B 共用解码器"
+    }
+  ],
+  "samplers": [
+    {
+      "id": "lcm",
+      "name": "LCM",
+      "status": "supported",
+      "notes": "默认；适合蒸馏 LoRA"
+    },
+    {
+      "id": "euler",
+      "name": "Euler",
+      "status": "supported",
+      "notes": "通用"
+    },
+    {
+      "id": "piflow",
+      "name": "piFlow",
+      "status": "supported",
+      "notes": "pi-H3 专用"
+    },
+    {
+      "id": "euler_ancestral",
+      "name": "Euler Ancestral",
+      "status": "supported",
+      "notes": "0-history"
+    },
+    {
+      "id": "res_multistep",
+      "name": "Res Multistep",
+      "status": "supported",
+      "notes": "需要 1–2 history"
+    },
+    {
+      "id": "dpmpp_2m",
+      "name": "DPM++ 2M",
+      "status": "supported",
+      "notes": "需要 1–2 history"
+    },
+    {
+      "id": "dpmpp_2m_sde",
+      "name": "DPM++ 2M SDE",
+      "status": "supported",
+      "notes": "需要 1–2 history"
+    },
+    {
+      "id": "er_sde",
+      "name": "ER SDE",
+      "status": "supported",
+      "notes": "需要 1–2 history"
+    },
+    {
+      "id": "dpmpp_3m_sde",
+      "name": "DPM++ 3M SDE",
+      "status": "supported",
+      "notes": "需要 1–2 history"
+    }
+  ],
+  "adapters": [
+    {
+      "id": "h3-dmad-8step",
+      "name": "DMAD H3 8-step",
+      "file": "dmad_minimax_h3_8step_full_critic_comfyui.safetensors",
+      "mode": "lora",
+      "exclusiveGroup": "acceleration",
+      "formats": [
+        "bf16"
+      ],
+      "status": "supported",
+      "notes": "加速 LoRA；可从下载页获取"
+    },
+    {
+      "id": "h3-dmad-dareties",
+      "name": "DMAD Dareties v4",
+      "file": "minimax_h3_dmad_full_dareties_v4_step600_comfy_fro.safetensors",
+      "mode": "lora",
+      "exclusiveGroup": "acceleration",
+      "formats": [
+        "bf16"
+      ],
+      "status": "supported",
+      "notes": "加速 LoRA；HF 无来源，需手动放置到 models/loras"
+    },
+    {
+      "id": "h3-turbo-v4-step600",
+      "name": "H3 Turbo v4 step600",
+      "file": "minimax_h3_turbo_v4_step600_ema_DasiwaREF2VAHybridV1_0_curveproj1025_compat_v001.safetensors",
+      "mode": "lora",
+      "exclusiveGroup": "acceleration",
+      "formats": [
+        "bf16"
+      ],
+      "status": "supported",
+      "notes": "加速 LoRA；HF 无来源，需手动放置到 models/loras"
+    },
+    {
+      "id": "h3-lora-dolly-zoom",
+      "name": "Dolly Zoom",
+      "file": "dolly_zoom_minimaxh3_v1.safetensors",
+      "mode": "lora",
+      "status": "supported",
+      "notes": "运动 LoRA；HF 无来源，需手动放置到 models/loras"
+    },
+    {
+      "id": "h3-lora-crash-zoom",
+      "name": "Crash Zoom",
+      "file": "Crash_Zoom_MinimaxH3_v1.safetensors",
+      "mode": "lora",
+      "status": "supported",
+      "notes": "运动 LoRA；HF 无来源，需手动放置到 models/loras"
+    },
+    {
+      "id": "h3-lora-dutch-angle",
+      "name": "Dutch Angle Slider",
+      "file": "H3_Dutch_Angle_Slider_v1.safetensors",
+      "mode": "lora",
+      "status": "supported",
+      "notes": "运动 LoRA；HF 无来源，需手动放置到 models/loras"
+    },
+    {
+      "id": "h3-lora-flf2v",
+      "name": "FLF2V LoRA",
+      "file": "minimax_h3_flf2v_lora_v1.safetensors",
+      "mode": "lora",
+      "status": "supported",
+      "notes": "首尾帧 LoRA；可从下载页获取"
+    },
+    {
+      "id": "h3-lora-character-swap",
+      "name": "Character Swap pro4500",
+      "file": "h3_character_swap_pro4500_1000.safetensors",
+      "mode": "lora",
+      "status": "supported",
+      "notes": "换人 LoRA；可从下载页获取"
+    },
+    {
+      "id": "h3-lora-combat",
+      "name": "H3 Combat V2",
+      "file": "H3_Combat_V2.safetensors",
+      "mode": "lora",
+      "status": "supported",
+      "notes": "打斗 LoRA；可从下载页获取"
+    },
+    {
+      "id": "h3-lora-motion-repair",
+      "name": "Motion Repair V2",
+      "file": "Motion_Repair_V2.safetensors",
+      "mode": "lora",
+      "status": "supported",
+      "notes": "运动修复 LoRA；可从下载页获取"
+    },
+    {
+      "id": "h3-lora-motion-repair-cn",
+      "name": "Motion Repair（中文名副本）",
+      "file": "Motion_Repair运动连续性修复.safetensors",
+      "mode": "lora",
+      "status": "supported",
+      "notes": "同上一条的中文名副本；需手动放置"
+    },
+    {
+      "id": "h3-lora-camera-motion",
+      "name": "Camera Motion H3 v1",
+      "file": "camera_motion_h3_lora_v1_3000_pruned.safetensors",
+      "mode": "lora",
+      "status": "supported",
+      "notes": "镜头运动 LoRA；可从下载页获取"
+    },
+    {
+      "id": "h3-lora-fpv-headbob",
+      "name": "FPV Headbob",
+      "file": "fpv_headbob_h3_50.safetensors",
+      "mode": "lora",
+      "status": "supported",
+      "notes": "手持感 LoRA；需手动放置到 models/loras"
+    },
+    {
+      "id": "h3-lora-lockstab",
+      "name": "LOCKSTAB More",
+      "file": "MMH3-LOCKSTAB-MORE.safetensors",
+      "mode": "lora",
+      "status": "supported",
+      "notes": "稳定 LoRA；需手动放置到 models/loras"
+    },
+    {
+      "id": "h3-lora-speed-slider",
+      "name": "Speed Slider 1.1",
+      "file": "H3_speed_slider_1.1.safetensors",
+      "mode": "lora",
+      "status": "supported",
+      "notes": "速度 LoRA；可从下载页获取"
+    },
+    {
+      "id": "h3-lora-mysticxxx",
+      "name": "MysticXXX MMH3-V5",
+      "file": "MysticXXX_MMH3-V5.safetensors",
+      "mode": "lora",
+      "status": "supported",
+      "notes": "风格 LoRA；可从下载页获取"
+    },
+    {
+      "id": "pih3-dwd-2step",
+      "name": "pi-H3 1.5 DWD 2-step",
+      "file": "pi_h3_1_5_2step_dwd_adapter_int8_convrot.safetensors",
+      "mode": "dwd",
+      "requiresBase": [
+        "h3-fl2va-int8"
+      ],
+      "exclusiveGroup": "acceleration",
+      "formats": [
+        "int8"
+      ],
+      "status": "supported",
+      "notes": "FL2VA INT8；2 步；绕过 Video VAE"
+    },
+    {
+      "id": "pih3-dwd-4step",
+      "name": "pi-H3 1.5 DWD 4-step",
+      "file": "pi_h3_1_5_4step_dwd_adapter_int8_convrot.safetensors",
+      "mode": "dwd",
+      "requiresBase": [
+        "h3-fl2va-int8"
+      ],
+      "exclusiveGroup": "acceleration",
+      "formats": [
+        "int8"
+      ],
+      "status": "supported",
+      "notes": "FL2VA INT8；4 步；绕过 Video VAE"
+    },
+    {
+      "id": "pih3-vae-4step",
+      "name": "pi-H3 1.5 Video VAE 4-step",
+      "file": "pi_h3_1_5_4step_adapter/diffusion_pytorch_model.safetensors",
+      "mode": "fold",
+      "requiresBase": [
+        "h3-fl2va-int8"
+      ],
+      "exclusiveGroup": "acceleration",
+      "status": "supported",
+      "notes": "FL2VA INT8；仍走 Video VAE；配 piflow/4 步"
+    },
+    {
+      "id": "lightx2v-8step",
+      "name": "LightX2V 8-step",
+      "file": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+      "mode": "fold",
+      "requiresBase": [
+        "h3-fl2va-int8"
+      ],
+      "exclusiveGroup": "acceleration",
+      "status": "supported",
+      "notes": "FL2VA INT8；8 步蒸馏"
+    },
+    {
+      "id": "pika-ref2va-6step-int8",
+      "name": "Pika H3 Flex 6-step · INT8",
+      "file": "pika_h3_flex_ref2va_v1_bf16.safetensors",
+      "mode": "fold",
+      "requiresBase": [
+        "h3-ref2va-int8"
+      ],
+      "exclusiveGroup": "acceleration",
+      "status": "supported",
+      "notes": "Ref2VA INT8；6 步；fold"
+    },
+    {
+      "id": "pika-ref2va-6step-int4",
+      "name": "Pika H3 Flex 6-step · INT4",
+      "file": "pika_h3_flex_ref2va_v1_bf16.safetensors",
+      "mode": "branch",
+      "requiresBase": [
+        "h3-ref2va-int4"
+      ],
+      "exclusiveGroup": "acceleration",
+      "status": "supported",
+      "notes": "Ref2VA INT4；6 步；branch"
+    },
+    {
+      "id": "anyflow2-ref2va-4step-int8",
+      "name": "AnyFlow 2.0 Ref2VA 4-step · INT8",
+      "file": "anyflow2_h3_ref2va_33b_4step_bf16.safetensors",
+      "mode": "fold",
+      "requiresBase": [
+        "h3-ref2va-int8"
+      ],
+      "exclusiveGroup": "acceleration",
+      "status": "supported",
+      "notes": "Ref2VA INT8；4 步；euler/cfg1/shift12/3"
+    },
+    {
+      "id": "anyflow2-ref2va-4step-int4",
+      "name": "AnyFlow 2.0 Ref2VA 4-step · INT4",
+      "file": "anyflow2_h3_ref2va_33b_4step_bf16.safetensors",
+      "mode": "branch",
+      "requiresBase": [
+        "h3-ref2va-int4"
+      ],
+      "exclusiveGroup": "acceleration",
+      "status": "supported",
+      "notes": "Ref2VA INT4；4 步；euler/cfg1/shift12/3；branch"
+    },
+    {
+      "id": "anyflow2-t2va-4step-int8",
+      "name": "AnyFlow 2.0 T2VA 4-step · INT8",
+      "file": "anyflow2_h3_t2va_33b_4step_bf16.safetensors",
+      "mode": "fold",
+      "requiresBase": [
+        "h3-fl2va-int8"
+      ],
+      "exclusiveGroup": "acceleration",
+      "status": "supported",
+      "notes": "FL2VA/T2VA INT8；4 步；euler/cfg1/shift12/3"
+    },
+    {
+      "id": "anyflow2-t2va-4step-int4",
+      "name": "AnyFlow 2.0 T2VA 4-step · INT4",
+      "file": "anyflow2_h3_t2va_33b_4step_bf16.safetensors",
+      "mode": "branch",
+      "requiresBase": [
+        "h3-fl2va-int4"
+      ],
+      "exclusiveGroup": "acceleration",
+      "status": "supported",
+      "notes": "FL2VA/T2VA INT4；4 步；euler/cfg1/shift12/3；branch"
+    },
+    {
+      "id": "realism-slider-v1",
+      "name": "MMH3 Realism Slider · 去油",
+      "file": "MMH3-RealismSlider-V1.safetensors",
+      "mode": "fold",
+      "requiresBase": [
+        "h3-fl2va-int4",
+        "h3-fl2va-int8",
+        "h3-ref2va-int4",
+        "h3-ref2va-int8"
+      ],
+      "status": "supported",
+      "notes": "皮肤真实感/去油；可与一个加速 LoRA 叠加；强度 0.8–1.5"
+    },
+    {
+      "id": "codecopsd-ref2va",
+      "name": "CodecOPSD Ref2VA",
+      "file": "codecopsd_minimax_h3_ref2va.safetensors",
+      "mode": "lora",
+      "requiresBase": [
+        "h3-ref2va-int8"
+      ],
+      "status": "supported",
+      "notes": "仅 --ref-tokens codec 使用；当前 UI 未接该参数"
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "non-h3",
+      "label": "非 H3 模型",
+      "reason": "tela 只加载 MiniMax-H3 家族；Wan/Flux/SD 等不认"
+    },
+    {
+      "id": "gguf",
+      "label": "GGUF 量化",
+      "reason": "tela 0.5.19 不读 GGUF，需要转 safetensors"
+    },
+    {
+      "id": "fp8-only",
+      "label": "FP8-only 权重",
+      "reason": "当前 loader 不读 FP8 权重，需转 BF16/INT8/INT4"
+    },
+    {
+      "id": "full-non-pruned",
+      "label": "完整非 pruned H3",
+      "reason": "完整 BF16/INT8 命名/布局与 tela 0.5.19 的 pruned 加载不匹配"
+    },
+    {
+      "id": "narrow-2688",
+      "label": "2688 hidden 窄模型",
+      "reason": "标准 H3 hidden=5376；P-H3/W4A8 mixed 等窄模型不支持"
+    },
+    {
+      "id": "cutlass-nvfp4",
+      "label": "CUTLASS NVFP4 社区权重",
+      "reason": "128x4 swizzled scales 不兼容，需要 tela quantize --format nvfp4 重做"
+    },
+    {
+      "id": "custom-vae",
+      "label": "自定义 VAE",
+      "reason": "层数/结构与 H3 Video/Image VAE 不一致"
+    },
+    {
+      "id": "unmapped-lora",
+      "label": "未映射社区 LoRA",
+      "reason": "key 命名与 tela linear 不匹配，需要转换"
+    },
+    {
+      "id": "community-hybrid-attention",
+      "label": "Hybrid-attention 变体",
+      "reason": "新增 attention 分支，tela CUDA kernel 不认"
+    }
+  ],
+  "constraints": [
+    "tela 0.5.19 只支持 MiniMax-H3 家族，不支持任意 ComfyUI 节点图",
+    "H3 输出宽高必须是 32 的倍数；视频帧数遵循 17k+5",
+    "NVFP4/NVFP4A8/attn=fp4 仅 sm_120/sm_121；W4A4 仅 sm_86/sm_89",
+    "完整 BF16/INT8、GGUF、FP8-only、2688 hidden、自定义 VAE 当前不直接支持",
+    "社区 LoRA 需要 key 映射；未映射的 LoRA 不保证能加载",
+    "模型切换走 h3_set；同一 engine 只驻留一个底模"
+  ]
+}

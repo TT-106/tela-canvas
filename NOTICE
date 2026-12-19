@@ -37,4 +37,10 @@ tela-canvas
    不在本发行包内，也不在 tela 软件许可范围内。
    由用户通过内置下载器自行获取，各自适用模型作者的许可条款。
 
+6. TelaCanvasPanel（Windows 管理面板）
+   使用 github.com/lxn/walk（BSD-3-Clause）、github.com/lxn/win（BSD-3-Clause）、
+   golang.org/x/sys（BSD-3-Clause）、gopkg.in/Knetic/govaluate.v3（MIT）。
+   许可全文见 licenses/walk-LICENSE.txt、licenses/lxn-win-LICENSE.txt、
+   licenses/golang-x-sys-LICENSE.txt、licenses/govaluate-LICENSE.txt。
+
 本发行包不提供任何模型权重文件。

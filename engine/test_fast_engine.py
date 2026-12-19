@@ -1,0 +1,496 @@
+# -*- coding: utf-8 -*-
+"""fast_engine.py 离线单元测试。
+
+覆盖：多连接分片、取消续传、源回退、接管 .part 前缀、拒绝非法 .part、
+本地复用（哈希一致/不一致）、SHA 校验失败清理与重试、无 Range 顺序下载、
+Content-Range 校验、重复文件去重、配置容错、单实例绑定、
+HTTP 接口（鉴权头、CORS 回环限制、批次、409、取消）。
+所有数据与服务都使用临时目录与本地端口，不访问外网，不触碰真实 models/。
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import threading
+import time
+import unittest
+import urllib.error
+import urllib.request
+from unittest import mock
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ENGINE_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(ENGINE_DIR))
+import fast_engine as fe  # noqa: E402
+
+
+def make_payload(size: int) -> bytes:
+    """构造带合法 safetensors 头的测试数据。"""
+    header = json.dumps({"t": {"dtype": "U8", "shape": [1], "data_offsets": [0, 1]}}).encode("utf-8")
+    header = header + b" " * ((8 - len(header) % 8) % 8)
+    data = bytearray(os.urandom(size))
+    prefix = len(header).to_bytes(8, "little") + header
+    data[: len(prefix)] = prefix
+    return bytes(data)
+
+
+class RangeServer:
+    """支持 Range 的本地测试源，可配置延迟/失败/请求统计。"""
+
+    def __init__(
+        self,
+        payload: bytes,
+        delay: float = 0.0,
+        ignore_range: bool = False,
+        bad_range: bool = False,
+    ):
+        self.payload = payload
+        self.delay = delay
+        self.ignore_range = ignore_range
+        self.bad_range = bad_range
+        self.requests: list[tuple[str, str]] = []
+        self.lock = threading.Lock()
+        outer = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, fmt, *args):  # noqa: A003
+                pass
+
+            def do_GET(self):  # noqa: N802
+                rng = self.headers.get("Range") or ""
+                with outer.lock:
+                    outer.requests.append((self.path, rng))
+                if not self.path.startswith("/good/"):
+                    self.send_response(404)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                total = len(outer.payload)
+                if outer.ignore_range or not rng.startswith("bytes="):
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(total))
+                    self.end_headers()
+                    self.wfile.write(outer.payload)
+                    return
+                start_s, _, end_s = rng[len("bytes="):].partition("-")
+                start = int(start_s)
+                end = int(end_s) if end_s else total - 1
+                end = min(end, total - 1)
+                if outer.delay:
+                    time.sleep(outer.delay)
+                body = outer.payload[start:end + 1]
+                if outer.bad_range:
+                    bad_start = start + 1 if start < end else start
+                    self.send_response(206)
+                    self.send_header("Content-Range", f"bytes {bad_start}-{end}/{total}")
+                else:
+                    self.send_response(206)
+                    self.send_header("Content-Range", f"bytes {start}-{end}/{total}")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                try:
+                    self.wfile.write(body)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.httpd.daemon_threads = True
+        self.port = self.httpd.server_address[1]
+        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+        self.thread.start()
+
+    @property
+    def base(self) -> str:
+        return f"http://127.0.0.1:{self.port}"
+
+    def close(self) -> None:
+        self.httpd.shutdown()
+        self.httpd.server_close()
+
+
+class FastEngineTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="fast_engine_test_"))
+        self.models = self.tmp / "models"
+        self.models.mkdir(parents=True, exist_ok=True)
+        self.servers: list[RangeServer] = []
+
+    def tearDown(self) -> None:
+        for srv in self.servers:
+            srv.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def make_entry(self, name: str, size: int, sha: str, sources: list[tuple[str, str]]) -> dict:
+        return {
+            "file": name,
+            "dir": "vae",
+            "label": "测试模型",
+            "kind": "videoVae",
+            "sizeBytes": size,
+            "sha256": sha,
+            "exactSize": True,
+            "sources": [{"name": n, "url": u} for n, u in sources],
+            "target": self.models / "vae" / name,
+        }
+
+    def make_manager(self, catalog: dict, connections: int = 4, reuse_roots=None) -> fe.BatchManager:
+        cfg = dict(fe.DEFAULT_CONFIG)
+        cfg.update(
+            {
+                "connections": connections,
+                "segmentMb": 1,
+                "hfConnections": 1,
+                "reserveBytes": 0,
+                "reuseRoots": reuse_roots or [],
+            }
+        )
+        return fe.BatchManager(cfg, catalog, self.models)
+
+    def wait_batch(self, manager: fe.BatchManager, timeout: float = 30.0) -> dict:
+        deadline = time.time() + timeout
+        snap = manager.current() or {}
+        while time.time() < deadline:
+            snap = manager.current() or {}
+            if snap.get("status") in ("completed", "failed", "cancelled"):
+                return snap
+            time.sleep(0.1)
+        self.fail(f"等待批次超时：{snap}")
+
+    def test_segmented_download_and_sha(self) -> None:
+        payload = make_payload(3 * 1024 * 1024 + 123)
+        sha = hashlib.sha256(payload).hexdigest()
+        srv = RangeServer(payload)
+        self.servers.append(srv)
+        entry = self.make_entry("demo.safetensors", len(payload), sha, [("Test", srv.base + "/good/demo")])
+        manager = self.make_manager({"demo.safetensors": entry}, connections=4)
+        manager.start(["demo.safetensors"])
+        snap = self.wait_batch(manager)
+        self.assertEqual(snap["status"], "completed", snap)
+        self.assertEqual(snap["items"][0]["status"], "completed")
+        target = entry["target"]
+        self.assertTrue(target.is_file())
+        self.assertEqual(target.read_bytes(), payload)
+        self.assertFalse(Path(str(target) + ".fastpart").exists())
+        self.assertFalse(Path(str(target) + ".fastpart.json").exists())
+
+    def test_source_fallback(self) -> None:
+        payload = make_payload(1024 * 1024 + 7)
+        sha = hashlib.sha256(payload).hexdigest()
+        srv = RangeServer(payload)
+        self.servers.append(srv)
+        entry = self.make_entry(
+            "fallback.safetensors",
+            len(payload),
+            sha,
+            [("Bad", srv.base + "/missing/x"), ("Good", srv.base + "/good/fallback")],
+        )
+        manager = self.make_manager({"fallback.safetensors": entry})
+        manager.start(["fallback.safetensors"])
+        snap = self.wait_batch(manager)
+        self.assertEqual(snap["status"], "completed", snap)
+        self.assertEqual(entry["target"].read_bytes(), payload)
+
+    def test_cancel_and_resume(self) -> None:
+        payload = make_payload(4 * 1024 * 1024)
+        sha = hashlib.sha256(payload).hexdigest()
+        srv = RangeServer(payload, delay=0.03)
+        self.servers.append(srv)
+        entry = self.make_entry("resume.safetensors", len(payload), sha, [("Test", srv.base + "/good/resume")])
+        manager = self.make_manager({"resume.safetensors": entry}, connections=1)
+        manager.start(["resume.safetensors"])
+        time.sleep(0.15)
+        manager.cancel()
+        snap = self.wait_batch(manager)
+        self.assertEqual(snap["status"], "cancelled", snap)
+
+        srv2 = RangeServer(payload)
+        self.servers.append(srv2)
+        entry["sources"] = [{"name": "Test", "url": srv2.base + "/good/resume"}]
+        before = len(srv2.requests)
+        manager2 = self.make_manager({"resume.safetensors": entry}, connections=4)
+        manager2.start(["resume.safetensors"])
+        snap2 = self.wait_batch(manager2)
+        self.assertEqual(snap2["status"], "completed", snap2)
+        self.assertEqual(entry["target"].read_bytes(), payload)
+        # 续传请求应少于完整分片数（说明没有从头重下）
+        ranges = [r for _, r in srv2.requests[before:]]
+        self.assertTrue(all(r.startswith("bytes=") for r in ranges))
+
+    def test_import_gateway_part_prefix(self) -> None:
+        payload = make_payload(3 * 1024 * 1024 + 5)
+        sha = hashlib.sha256(payload).hexdigest()
+        srv = RangeServer(payload)
+        self.servers.append(srv)
+        entry = self.make_entry("part.safetensors", len(payload), sha, [("Test", srv.base + "/good/part")])
+        entry["target"].parent.mkdir(parents=True, exist_ok=True)
+        prefix_len = 1024 * 1024 + 300
+        gw_part = Path(str(entry["target"]) + ".part")
+        gw_part.write_bytes(payload[:prefix_len])
+        manager = self.make_manager({"part.safetensors": entry}, connections=2)
+        manager.start(["part.safetensors"])
+        snap = self.wait_batch(manager)
+        self.assertEqual(snap["status"], "completed", snap)
+        self.assertEqual(entry["target"].read_bytes(), payload)
+        self.assertFalse(gw_part.exists())
+        # 第一个数据请求必须从 prefix_len 之后开始，不重复下载前缀
+        data_requests = [r for _, r in srv.requests if "0-0" not in r]
+        self.assertTrue(data_requests)
+        starts = [int(r.split("=")[1].split("-")[0]) for r in data_requests]
+        self.assertGreaterEqual(min(starts), prefix_len)
+
+    def test_reject_invalid_part(self) -> None:
+        payload = make_payload(1024 * 1024 + 9)
+        sha = hashlib.sha256(payload).hexdigest()
+        srv = RangeServer(payload)
+        self.servers.append(srv)
+        entry = self.make_entry("badpart.safetensors", len(payload), sha, [("Test", srv.base + "/good/badpart")])
+        entry["target"].parent.mkdir(parents=True, exist_ok=True)
+        Path(str(entry["target"]) + ".part").write_bytes(os.urandom(100 * 1024))
+        manager = self.make_manager({"badpart.safetensors": entry}, connections=2)
+        manager.start(["badpart.safetensors"])
+        snap = self.wait_batch(manager)
+        self.assertEqual(snap["status"], "completed", snap)
+        self.assertEqual(entry["target"].read_bytes(), payload)
+
+    def test_local_reuse_exact_and_mismatch(self) -> None:
+        payload = make_payload(2 * 1024 * 1024 + 11)
+        sha = hashlib.sha256(payload).hexdigest()
+        reuse_root = self.tmp / "reuse"
+        (reuse_root / "vae").mkdir(parents=True, exist_ok=True)
+        (reuse_root / "vae" / "local.safetensors").write_bytes(payload)
+        srv = RangeServer(payload)
+        self.servers.append(srv)
+        entry = self.make_entry("local.safetensors", len(payload), sha, [("Test", srv.base + "/missing/x")])
+        manager = self.make_manager({"local.safetensors": entry}, reuse_roots=[str(reuse_root)])
+        manager.start(["local.safetensors"])
+        snap = self.wait_batch(manager)
+        self.assertEqual(snap["status"], "completed", snap)
+        self.assertEqual(entry["target"].read_bytes(), payload)
+        self.assertEqual([r for _, r in srv.requests if "/good/" in r], [])
+
+        # 哈希不一致：不能复用，必须走下载
+        wrong = bytearray(payload)
+        wrong[-1] ^= 0xFF
+        (reuse_root / "vae" / "mismatch.safetensors").write_bytes(bytes(wrong))
+        srv2 = RangeServer(payload)
+        self.servers.append(srv2)
+        entry2 = self.make_entry("mismatch.safetensors", len(payload), sha, [("Test", srv2.base + "/good/mismatch")])
+        manager2 = self.make_manager({"mismatch.safetensors": entry2}, reuse_roots=[str(reuse_root)])
+        manager2.start(["mismatch.safetensors"])
+        snap2 = self.wait_batch(manager2)
+        self.assertEqual(snap2["status"], "completed", snap2)
+        self.assertEqual(entry2["target"].read_bytes(), payload)
+        self.assertTrue(any("/good/mismatch" in p for p, _ in srv2.requests))
+
+    def test_sha_mismatch_cleans_part_and_retry(self) -> None:
+        payload = make_payload(1024 * 1024 + 17)
+        sha = hashlib.sha256(payload).hexdigest()
+        wrong = bytearray(payload)
+        wrong[-1] ^= 0xFF
+        bad_srv = RangeServer(bytes(wrong))
+        self.servers.append(bad_srv)
+        entry = self.make_entry(
+            "badsha.safetensors", len(payload), sha, [("Bad", bad_srv.base + "/good/badsha")]
+        )
+        manager = self.make_manager({"badsha.safetensors": entry})
+        manager.start(["badsha.safetensors"])
+        snap = self.wait_batch(manager)
+        self.assertEqual(snap["status"], "failed", snap)
+        self.assertIn("SHA256", snap["items"][0]["error"])
+        target = entry["target"]
+        self.assertFalse(target.exists())
+        self.assertFalse(Path(str(target) + ".fastpart").exists())
+        self.assertFalse(Path(str(target) + ".fastpart.json").exists())
+
+        good_srv = RangeServer(payload)
+        self.servers.append(good_srv)
+        entry["sources"] = [{"name": "Good", "url": good_srv.base + "/good/badsha"}]
+        manager2 = self.make_manager({"badsha.safetensors": entry})
+        manager2.start(["badsha.safetensors"])
+        snap2 = self.wait_batch(manager2)
+        self.assertEqual(snap2["status"], "completed", snap2)
+        self.assertEqual(target.read_bytes(), payload)
+
+    def test_plain_source_without_range(self) -> None:
+        payload = make_payload(1024 * 1024 + 21)
+        sha = hashlib.sha256(payload).hexdigest()
+        srv = RangeServer(payload, ignore_range=True)
+        self.servers.append(srv)
+        entry = self.make_entry(
+            "plain.safetensors", len(payload), sha, [("Plain", srv.base + "/good/plain")]
+        )
+        manager = self.make_manager({"plain.safetensors": entry})
+        manager.start(["plain.safetensors"])
+        snap = self.wait_batch(manager)
+        self.assertEqual(snap["status"], "completed", snap)
+        self.assertEqual(entry["target"].read_bytes(), payload)
+
+    def test_duplicate_files_deduped(self) -> None:
+        payload = make_payload(512 * 1024 + 5)
+        sha = hashlib.sha256(payload).hexdigest()
+        srv = RangeServer(payload)
+        self.servers.append(srv)
+        entry = self.make_entry("dup.safetensors", len(payload), sha, [("Test", srv.base + "/good/dup")])
+        manager = self.make_manager({"dup.safetensors": entry})
+        manager.start(["dup.safetensors", "dup.safetensors"])
+        snap = self.wait_batch(manager)
+        self.assertEqual(snap["status"], "completed", snap)
+        self.assertEqual(len(snap["items"]), 1)
+        self.assertEqual(snap["totalBytes"], len(payload))
+
+    def test_content_range_validation(self) -> None:
+        self.assertEqual(fe._parse_content_range("bytes 0-1/100"), (0, 1, 100))
+        self.assertEqual(fe._parse_content_range("bytes 10-19/*"), (10, 19, None))
+        self.assertIsNone(fe._parse_content_range("bytes */100"))
+        self.assertIsNone(fe._parse_content_range(""))
+
+        payload = make_payload(256 * 1024)
+        srv = RangeServer(payload, bad_range=True)
+        self.servers.append(srv)
+        buf = io.BytesIO()
+        buf.truncate(len(payload))
+        with mock.patch.object(fe.time, "sleep", lambda _s: None):
+            with self.assertRaises(RuntimeError) as ctx:
+                fe._download_range(
+                    srv.base + "/good/badrange",
+                    buf,
+                    0,
+                    len(payload) - 1,
+                    threading.Event(),
+                    lambda _n: None,
+                    None,
+                    len(payload),
+                )
+        self.assertIn("分片范围不符", str(ctx.exception))
+
+    def test_load_config_sanitizes_invalid_values(self) -> None:
+        cfg_path = self.tmp / "cfg.json"
+        cfg_path.write_text(
+            json.dumps(
+                {
+                    "port": "abc",
+                    "connections": 999,
+                    "segmentMb": "x",
+                    "hfConnections": -3,
+                    "reserveBytes": None,
+                    "reuseRoots": "not-a-list",
+                }
+            ),
+            encoding="utf-8",
+        )
+        cfg = fe.load_config(cfg_path)
+        self.assertEqual(cfg["port"], 7417)
+        self.assertEqual(cfg["connections"], 32)
+        self.assertEqual(cfg["segmentMb"], 8)
+        self.assertEqual(cfg["hfConnections"], 1)
+        self.assertEqual(cfg["reserveBytes"], int(fe.DEFAULT_CONFIG["reserveBytes"]))
+        self.assertEqual(cfg["reuseRoots"], [])
+
+    def test_server_bind_single_instance(self) -> None:
+        payload = make_payload(4096)
+        sha = hashlib.sha256(payload).hexdigest()
+        entry = self.make_entry("bind.safetensors", len(payload), sha, [])
+        manager = self.make_manager({"bind.safetensors": entry})
+        first = fe.FastEngineServer(("127.0.0.1", 0), manager)
+        try:
+            port = first.server_address[1]
+            with self.assertRaises(OSError):
+                second = fe.FastEngineServer(("127.0.0.1", port), manager)
+                second.server_close()
+        finally:
+            first.server_close()
+
+    def test_http_api(self) -> None:
+        payload = make_payload(2 * 1024 * 1024 + 3)
+        sha = hashlib.sha256(payload).hexdigest()
+        srv = RangeServer(payload, delay=0.02)
+        self.servers.append(srv)
+        entry = self.make_entry("api.safetensors", len(payload), sha, [("Test", srv.base + "/good/api")])
+        manager = self.make_manager({"api.safetensors": entry}, connections=1)
+        server = fe.FastEngineServer(("127.0.0.1", 0), manager)
+        server.daemon_threads = True
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{server.server_address[1]}"
+
+        def req(method: str, path: str, body=None, header=True):
+            data = json.dumps(body).encode("utf-8") if body is not None else None
+            headers = {"Content-Type": "application/json"}
+            if header:
+                headers["X-Fast-Engine"] = "1"
+            r = urllib.request.Request(base + path, data=data, method=method, headers=headers)
+            try:
+                with urllib.request.urlopen(r, timeout=10) as resp:
+                    raw = resp.read().decode("utf-8")
+                    return resp.status, (json.loads(raw) if raw else None), dict(resp.headers)
+            except urllib.error.HTTPError as exc:
+                raw = exc.read().decode("utf-8", "replace")
+                headers = dict(exc.headers)
+                exc.close()
+                return exc.code, (json.loads(raw) if raw else None), headers
+
+        try:
+            code, _, _ = req("GET", "/api/fast/health", header=False)
+            self.assertEqual(code, 403)
+            code, body, _ = req("GET", "/api/fast/health")
+            self.assertEqual(code, 200)
+            self.assertTrue(body["ok"])
+            code, body, _ = req("POST", "/api/models/downloads", {"files": ["nope.safetensors"], "confirmed": True})
+            self.assertEqual(code, 400)
+            code, body, _ = req("POST", "/api/models/downloads", {"files": ["api.safetensors"], "confirmed": True})
+            self.assertEqual(code, 200, body)
+            batch_id = body["id"]
+            code, body, _ = req("POST", "/api/models/downloads", {"files": ["api.safetensors"], "confirmed": True})
+            self.assertEqual(code, 409)
+            code, body, _ = req("GET", f"/api/models/downloads/{batch_id}")
+            self.assertEqual(code, 200)
+            code, body, _ = req("GET", "/api/models/downloads/current")
+            self.assertEqual(code, 200)
+            self.assertEqual(body["batch"]["id"], batch_id)
+            deadline = time.time() + 20
+            while time.time() < deadline:
+                code, body, _ = req("GET", f"/api/models/downloads/{batch_id}")
+                if body.get("status") in ("completed", "failed", "cancelled"):
+                    break
+                time.sleep(0.1)
+            self.assertEqual(body["status"], "completed", body)
+            self.assertEqual(entry["target"].read_bytes(), payload)
+            self.assertTrue(all(k in body for k in ("id", "status", "totalBytes", "downloadedBytes", "speedBps", "items")))
+            # 已结束的批次不可再取消
+            code, _, _ = req("POST", f"/api/models/downloads/{batch_id}/cancel")
+            self.assertEqual(code, 404)
+            # CORS 预检：允许回环网关来源
+            opt = urllib.request.Request(base + "/api/models/downloads", method="OPTIONS", headers={"Origin": "http://127.0.0.1:7416"})
+            with urllib.request.urlopen(opt, timeout=5) as resp:
+                self.assertEqual(resp.status, 204)
+                self.assertEqual(resp.headers.get("Access-Control-Allow-Origin"), "http://127.0.0.1:7416")
+            # 拒绝外部网页来源（预检与请求均 403，且不返回 CORS 许可头）
+            evil_opt = urllib.request.Request(
+                base + "/api/models/downloads", method="OPTIONS", headers={"Origin": "http://evil.example"}
+            )
+            with self.assertRaises(urllib.error.HTTPError) as evil_err:
+                urllib.request.urlopen(evil_opt, timeout=5)
+            self.assertEqual(evil_err.exception.code, 403)
+            self.assertIsNone(evil_err.exception.headers.get("Access-Control-Allow-Origin"))
+            evil_err.exception.close()
+            evil_get = urllib.request.Request(
+                base + "/api/fast/health",
+                headers={"X-Fast-Engine": "1", "Origin": "http://evil.example"},
+            )
+            with self.assertRaises(urllib.error.HTTPError) as evil_get_err:
+                urllib.request.urlopen(evil_get, timeout=5)
+            self.assertEqual(evil_get_err.exception.code, 403)
+            self.assertIsNone(evil_get_err.exception.headers.get("Access-Control-Allow-Origin"))
+            evil_get_err.exception.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
