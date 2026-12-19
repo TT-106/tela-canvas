@@ -45,6 +45,7 @@ SETTINGS_JSON_PATH = APP_DIR / "data" / "settings" / "settings.json"
 LOG_PATH = ENGINE_DIR / "fast_engine.log"
 USER_AGENT = "Mozilla/5.0 (TelaCanvas FastEngine)"
 ENGINE_NAME = "TelaCanvas 加速引擎"
+MODELS_ROOT_ENV = "TELA_CANVAS_TELA_MODELS"
 
 KIND_DIRS = {
     "checkpoint": "diffusion_models",
@@ -138,14 +139,22 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> dict[str, Any]:
 
 
 def resolve_models_root(cli_value: Optional[str], config: dict[str, Any]) -> Path:
-    """确定模型根目录：命令行 > settings.json > 默认 models/。"""
+    """确定模型根目录：命令行 > settings.json > 网关环境变量 > 默认 models/。
+
+    网关启动脚本会把 --tela-models 同步到 TELA_CANVAS_TELA_MODELS；当引擎读不到
+    settings.json（例如网关用了自定义 --data-dir）时，用这个变量对齐模型目录，
+    避免把几十 GB 模型下到程序目录下的默认 models/。
+    """
     if cli_value:
         return Path(cli_value).expanduser()
-    settings = load_json(SETTINGS_JSON_PATH, {}) or {}
+    settings = _as_dict(load_json(SETTINGS_JSON_PATH, {}))
     for key in ("download", "system"):
-        section = settings.get(key) if isinstance(settings, dict) else None
-        if isinstance(section, dict) and section.get("modelRoot"):
+        section = _as_dict(settings.get(key))
+        if section.get("modelRoot"):
             return Path(str(section["modelRoot"]))
+    env_root = (os.environ.get(MODELS_ROOT_ENV) or "").strip()
+    if env_root:
+        return Path(env_root).expanduser()
     return APP_DIR / "models"
 
 

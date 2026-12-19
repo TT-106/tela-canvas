@@ -568,6 +568,36 @@ class FastEngineTests(unittest.TestCase):
         # urls 形态非法时退化成空源，不抛异常
         self.assertEqual(fe._entry_sources({"urls": "bad"}, None), [])
 
+    def test_resolve_models_root_priority(self) -> None:
+        """模型目录：命令行 > settings.json > 网关环境变量 > 程序目录 models/。"""
+        settings_path = self.tmp / "settings.json"
+        settings_path.write_text(
+            json.dumps({"download": {"modelRoot": str(self.tmp / "from-settings")}}),
+            encoding="utf-8",
+        )
+        env_root = str(self.tmp / "from-env")
+        with mock.patch.object(fe, "SETTINGS_JSON_PATH", settings_path):
+            with mock.patch.dict(os.environ, {fe.MODELS_ROOT_ENV: env_root}):
+                self.assertEqual(
+                    fe.resolve_models_root("/cli/models", fe.DEFAULT_CONFIG), Path("/cli/models")
+                )
+                # 应用内设置优先于启动脚本
+                self.assertEqual(
+                    fe.resolve_models_root(None, fe.DEFAULT_CONFIG), self.tmp / "from-settings"
+                )
+        # 读不到 settings.json 时用网关环境变量对齐
+        missing = self.tmp / "no-settings.json"
+        with mock.patch.object(fe, "SETTINGS_JSON_PATH", missing):
+            with mock.patch.dict(os.environ, {fe.MODELS_ROOT_ENV: env_root}):
+                self.assertEqual(fe.resolve_models_root(None, fe.DEFAULT_CONFIG), Path(env_root))
+            with mock.patch.dict(os.environ, {fe.MODELS_ROOT_ENV: "  "}):
+                self.assertEqual(fe.resolve_models_root(None, fe.DEFAULT_CONFIG), fe.APP_DIR / "models")
+        # settings.json 结构异常时按缺省处理，不抛异常
+        settings_path.write_text(json.dumps({"download": "bad"}), encoding="utf-8")
+        with mock.patch.object(fe, "SETTINGS_JSON_PATH", settings_path):
+            with mock.patch.dict(os.environ, {fe.MODELS_ROOT_ENV: env_root}):
+                self.assertEqual(fe.resolve_models_root(None, fe.DEFAULT_CONFIG), Path(env_root))
+
     def test_http_api(self) -> None:
         payload = make_payload(2 * 1024 * 1024 + 3)
         sha = hashlib.sha256(payload).hexdigest()
