@@ -406,6 +406,30 @@ class FastEngineTests(unittest.TestCase):
         finally:
             first.server_close()
 
+    def test_batch_continues_after_item_failure(self) -> None:
+        """单个文件失败（无可用源）不应中断批次内其余文件的下载。"""
+        payload = make_payload(1024 * 1024 + 5)
+        sha = hashlib.sha256(payload).hexdigest()
+        srv = RangeServer(payload)
+        self.servers.append(srv)
+        broken = self.make_entry(
+            "broken.safetensors", 4096, "", [("Bad", srv.base + "/missing/broken")]
+        )
+        sibling = self.make_entry(
+            "sibling.safetensors", len(payload), sha, [("Good", srv.base + "/good/sibling")]
+        )
+        manager = self.make_manager(
+            {"broken.safetensors": broken, "sibling.safetensors": sibling}
+        )
+        manager.start(["broken.safetensors", "sibling.safetensors"])
+        snap = self.wait_batch(manager)
+        self.assertEqual(snap["status"], "failed", snap)
+        statuses = {it["file"]: it["status"] for it in snap["items"]}
+        self.assertEqual(statuses["broken.safetensors"], "failed")
+        self.assertEqual(statuses["sibling.safetensors"], "completed", snap)
+        self.assertEqual(sibling["target"].read_bytes(), payload)
+        self.assertIn("broken.safetensors", snap["error"])
+
     def test_http_api(self) -> None:
         payload = make_payload(2 * 1024 * 1024 + 3)
         sha = hashlib.sha256(payload).hexdigest()

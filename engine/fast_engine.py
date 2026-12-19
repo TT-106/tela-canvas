@@ -667,12 +667,13 @@ class BatchManager:
                 self.batch["current"] = text
 
     def _run(self, batch_id: str) -> None:
-        """后台线程：顺序处理批次内每个文件。"""
+        """后台线程：顺序处理批次内每个文件，单个文件失败不中断其余文件。"""
         with self.lock:
             if not self.batch or self.batch["id"] != batch_id:
                 return
             self.batch["status"] = "running"
             self.batch["startedAt"] = time.time()
+        failures: list[str] = []
         try:
             while True:
                 with self.lock:
@@ -698,14 +699,23 @@ class BatchManager:
                     log(f"文件 {item['file']} 下载失败: {exc}")
                     with self.lock:
                         item["status"] = "failed"
-                        item["error"] = str(exc)
-                    raise
+                        item["error"] = str(exc) or exc.__class__.__name__
+                    failures.append(f"{item['file']}：{item['error']}")
             with self.lock:
                 if self.cancel_event.is_set():
                     for it in self.batch["items"]:
                         if it["status"] in ("pending", "running"):
                             it["status"] = "cancelled"
                     self.batch["status"] = "cancelled"
+                    self.batch["current"] = ""
+                elif failures:
+                    # 其余文件已尝试过；只有全部成功才算 completed
+                    self.batch["status"] = "failed"
+                    self.batch["error"] = (
+                        failures[0]
+                        if len(failures) == 1
+                        else f"{len(failures)} 个文件下载失败：" + "；".join(failures[:3])
+                    )
                     self.batch["current"] = ""
                 else:
                     self.batch["status"] = "completed"
