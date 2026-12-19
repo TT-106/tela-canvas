@@ -34,35 +34,68 @@
     }
   }
 
+  var PATCH_INTERVAL_MS = 300;
+  var patchedText = typeof WeakMap === "function" ? new WeakMap() : null;
+  var patchTimer = 0;
+  var lastPatchAt = 0;
+
+  function rewrite(value) {
+    var next = value;
+    if (next.indexOf("单文件顺序") !== -1) next = next.replace(/单文件顺序/g, "多线程并发");
+    if (next.indexOf("Go 原生") !== -1) next = next.replace(/Go 原生/g, ENGINE_LABEL);
+    return next;
+  }
+
   function patchTextNodes() {
-    if (!fastReady || !document.body) return;
+    if (!fastReady || !document.body) return 0;
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
     var node;
+    var changed = 0;
     while ((node = walker.nextNode())) {
       var value = node.nodeValue;
       if (!value) continue;
-      if (value.indexOf("单文件顺序") !== -1) {
-        node.nodeValue = value.replace(/单文件顺序/g, "多线程并发");
-      } else if (value.indexOf("Go 原生") !== -1) {
-        node.nodeValue = value.replace(/Go 原生/g, ENGINE_LABEL);
-      }
+      var next = rewrite(value);
+      if (next === value) continue;
+      node.nodeValue = next;
+      if (patchedText) patchedText.set(node, next);
+      changed += 1;
     }
+    return changed;
   }
 
-  var patchScheduled = false;
+  // 改文案会立刻产生新的 DOM 变更记录；节流到 300ms 一次，并把"自己写进去的文本"
+  // 排除在触发条件外，避免画布频繁重绘时每帧全量扫描一次 DOM。
   function schedulePatch() {
-    if (!fastReady || patchScheduled) return;
-    patchScheduled = true;
-    window.requestAnimationFrame(function () {
-      patchScheduled = false;
+    if (!fastReady || patchTimer) return;
+    var wait = Math.max(0, PATCH_INTERVAL_MS - (Date.now() - lastPatchAt));
+    patchTimer = window.setTimeout(function () {
+      patchTimer = 0;
+      lastPatchAt = Date.now();
       patchTextNodes();
-    });
+    }, wait);
+  }
+
+  function isRelevant(record) {
+    if (record.type === "characterData") {
+      if (patchedText && patchedText.get(record.target) === record.target.nodeValue) return false;
+      return true;
+    }
+    return !!(record.addedNodes && record.addedNodes.length);
   }
 
   function startObserver() {
-    if (typeof MutationObserver === "undefined" || !document.documentElement) return;
-    var observer = new MutationObserver(function () {
+    if (typeof MutationObserver === "undefined" || !document.documentElement) {
       schedulePatch();
+      return;
+    }
+    var observer = new MutationObserver(function (records) {
+      if (!fastReady) return;
+      for (var i = 0; i < records.length; i++) {
+        if (isRelevant(records[i])) {
+          schedulePatch();
+          return;
+        }
+      }
     });
     observer.observe(document.documentElement, {
       childList: true,
